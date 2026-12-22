@@ -1,0 +1,102 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=17mm,bottom=17mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,graphicx,booktabs,xcolor}
+\pdfmapfile{+lm.map}
+\definecolor{ink}{HTML}{16324B}
+\definecolor{teal}{HTML}{00756B}
+\definecolor{gray}{HTML}{476174}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.04}
+\newcommand{\head}[2]{{\sffamily\small\bfseries\color{teal} ULTRASONS\quad / \quad VITESSE DU SON\hfill 22 DÉCEMBRE 2026}\par
+{\color{teal}\hrule height 1pt}\vspace{9pt}
+{\sffamily\fontsize{21}{24}\selectfont\bfseries #1\par}
+{\sffamily\color{gray}#2\par}\vspace{4pt}}
+\newcommand{\block}[1]{\par\vspace{5pt}{\sffamily\large\bfseries\color{teal}#1\par}}
+\newcommand{\panel}[2]{\par\vspace{3pt}\includegraphics[width=\linewidth]{results/#1.pdf}\par{\small\color{gray}#2\par}}
+\newcommand{\foot}[1]{\par\vfill{\color{gray}\hrule}\vspace{3pt}{\sffamily\small\color{gray}US-speed-of-sound\quad / \quad #1\hfill \thepage\ / 4\par}}
+\newcommand{\tbl}[2]{{\small\sffamily\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}#1@{}}\toprule #2\bottomrule\end{tabular*}\par}}
+\begin{document}
+\color{ink}
+\head{Mesurer la vitesse du son en réflexion}{Sonde linéaire unique \quad / \quad Écho ponctuel simulé \quad / \quad Milieu homogène}
+\textbf{La courbure du temps d'arrivée sépare la vitesse de la profondeur.} Avec une seule position axiale, toutes les paires $(c,z)$ de même rapport $z/c$ donnent le même écho. Répéter ce tir améliore la précision temporelle sans lever l'ambiguïté. Des éléments éloignés du centre apportent une échelle de longueur connue.
+\panel{principle}{\textbf{Figure 1.} À gauche, trois cibles axiales à profondeurs différentes donnent le même temps central de 26~µs. À droite, lois marginales sur la vitesse pour le premier essai bruité, en échelle logarithmique. Le tir central répété conserve la loi uniforme choisie pour la vitesse.}
+\block{Cinq acquisitions, seize couples émission--réception}
+Les 256 essais partagent les mêmes tirages de vitesse, profondeur, réflectivité complexe et bruit entre configurations. La cible est sur l'axe, sa profondeur est inconnue. Chaque couple produit neuf coefficients IQ fréquentiels. La largeur et la couverture portent sur l'intervalle central à 95\,\% de la vitesse.
+\tbl{rrrrr}{Acquisition & Tirs & RMSE & Médiane & Largeur & Couverture\\\midrule
+Centre répété &16&60,53&55,72&190,00&95,7\,\%\\
+Monostatique, 10 mm &16&8,63&2,75&24,96&96,1\,\%\\
+Émission centrale, 16 récepteurs &1&7,67&0,87&9,83&94,1\,\%\\
+Matrice $4\times4$, 30 mm &4&7,84&0,44&8,50&94,9\,\%\\
+Monostatique, 30 mm &16&6,97&0,50&8,01&94,1\,\%\\}
+{\small\color{gray}RMSE de la moyenne a posteriori, médiane de l'erreur absolue et largeur moyenne en m/s. Même nombre de traces, avec un coût différent en tirs et en énergie. Pas de modèle de directivité.}
+\block{Quelle géométrie retenir pour le prochain essai ?}
+Je retiendrais une émission centrale et 16 réceptions comme référence rapide, avec le balayage monostatique large comme contrôle. L'écart de RMSE entre ces deux configurations vaut $-0{,}71$~m/s en faveur du balayage, avec un intervalle bootstrap apparié à 95\,\% de $[-2{,}14\,;\,+1{,}05]$~m/s. Ces essais ne permettent donc pas de les classer fermement sur ce critère.
+\block{Positions des éléments}
+En monostatique, chaque élément émet puis reçoit son propre écho. Les seize abscisses sont équidistantes entre les deux bords de l'ouverture. La configuration à un tir utilise le centre en émission et les seize abscisses sur 30~mm en réception. Pour la matrice carrée, on croise les quatre positions $-15,-5,5,15$~mm.
+\foot{Inversion bayésienne non linéaire}
+\newpage
+\head{Le coût d'une position imposée}{Même sonde \quad / \quad Ouverture monostatique de 30 mm \quad / \quad 256 essais par scénario}
+\textbf{Un décalage de 100~µm suffit à fausser l'inversion si l'on fixe la cible sur l'axe.} Sur les mêmes échos décalés, intégrer la position latérale $x$ dans l'inversion réduit l'erreur absolue médiane de 14,23 à 0,43~m/s. La RMSE reste plus élevée car quelques échos faibles sont peu informatifs.
+\panel{sensitivity}{\textbf{Figure 2.} A. À erreur donnée, la courbe la plus haute regroupe davantage d'essais sous ce seuil. B. Chaque point est un tirage du cas centré. Les cinq erreurs supérieures à 20~m/s se concentrent dans le quart des réflecteurs les plus faibles.}
+\tbl{rrrr}{Hypothèse d'inversion & RMSE $c$ & Médiane $|e_c|$ & RMSE $z$ & Couverture $c$\\\midrule
+Cible centrée, $x=0$ connu &6,97&0,50&0,101&94,1\,\%\\
+Cible à $+100$ µm, $x=0$ imposé &20,51&14,23&0,268&29,3\,\%\\
+Cible à $+100$ µm, $x$ estimé &9,98&0,43&0,127&93,8\,\%\\
+Cible centrée, phase perturbée &8,32&1,20&0,120&61,3\,\%\\}
+{\small\color{gray}Vitesses en m/s, profondeurs en mm. Les lignes 2 et 3 utilisent les mêmes observations. L'écart de RMSE (ligne 3 moins ligne 2) vaut $-10{,}53$~m/s, intervalle bootstrap à 95\,\% $[-15{,}85\,;\,-7{,}16]$.}
+\block{La localisation fait partie du problème inverse}
+Pour $x$ uniforme sur $[-150,150]$~µm à l'inversion et fixé à $+100$~µm en simulation, l'erreur latérale médiane vaut 2,33~µm et la RMSE 16,90~µm. La couverture reste à tester ailleurs. Pour la cible centrée, le quart des échos les plus faibles concentre 99,4\,\% de l'erreur quadratique totale de vitesse.
+\block{Une bonne précision ne garantit pas la calibration}
+Chaque trace reçoit une phase gaussienne indépendante, centrée, d'écart-type 0,5 radian, commune aux neuf fréquences. L'inversion l'ignore et la couverture tombe à 61,3\,\%. Ce test de sensibilité motive un étalonnage des phases. Il ne simule pas un retard pur.
+\block{Deux réflecteurs peuvent-ils être séparés ?}
+Si deux points coïncident, seule la somme de leurs réflectivités est observable. À positions et vitesse connues, notons $\rho=|a_1^*a_2|/16$ la cohérence des signatures. Pour deux coefficients indépendants de variance unité, la plus grande variance conditionnelle vaut $[1+16(1-\rho)/V]^{-1}$. À 20~mm de profondeur et 1540~m/s, elle passe de 1 à 0,63 puis 0,019 pour un écart axial de 0, 10 puis 100~µm. Ce calcul optimiste ne donne pas une résolution expérimentale.
+\foot{Robustesse aux erreurs de position et de phase}
+\newpage
+\head{Où faut-il des échos pour voir les couches ?}{Carte de 32 × 32 mm \quad / \quad Expérience locale linéarisée \quad / \quad 16 réflecteurs étiquetés}
+\textbf{La diversité des profondeurs apporte de l'information que l'ouverture seule ne peut fournir.} On compare 16 points à 32~mm et les mêmes abscisses réparties à 8, 16, 24 et 32~mm. Les 16 échos de chaque trace sont supposés isolés et associés au bon point. Leur position peut varier localement et leur réflectivité est inconnue. Cette hypothèse favorable isole l'effet géométrique.
+\panel{maps}{\textbf{Figure 3.} Écart-type a posteriori de la lenteur dans le modèle local. Les points blancs indiquent les positions de référence. Le violet marque les zones les moins contraintes. L'écart-type initial vaut 10~µs/m partout.}
+\tbl{rrrr}{Géométrie et répartition & Rang & RMSE carte & Haut--bas & Gauche--droite\\\midrule
+Centre, quatre profondeurs &0&23,58&100,0\,\%&100,0\,\%\\
+Mono 30 mm, fond seul &224&19,97&99,2\,\%&81,0\,\%\\
+Mono 10 mm, quatre profondeurs &224&21,64&90,9\,\%&92,4\,\%\\
+$1\times16$, quatre profondeurs &224&19,14&75,8\,\%&81,1\,\%\\
+$4\times4$, quatre profondeurs &32&21,25&82,5\,\%&88,3\,\%\\
+Mono 30 mm, quatre profondeurs &224&18,99&75,3\,\%&80,6\,\%\\}
+{\small\color{gray}Moyenne des RMSE spatiales en m/s sur 256 cartes tirées de la loi initiale. Les deux dernières colonnes donnent le rapport des écarts-types après/avant observation du contraste moyen de lenteur entre deux demi-domaines.}
+\block{Deux limites d'identifiabilité}
+\textbf{Couches.} Soit $v=+1$ en haut et $-1$ en bas. Chaque segment rectiligne qui atteint le fond parcourt les deux couches sur des longueurs identiques. Ainsi $Av=0$, même après élimination des positions. Les corrélations spatiales de la loi initiale expliquent la petite réduction de variance. Les trajets plus courts brisent cette symétrie. Avec des positions parfaitement connues, le rapport haut--bas descendrait de 75,3 à 24,9\,\% en monostatique large.
+ 
+\textbf{Réciprocité.} Avec les quatre mêmes éléments en émission et réception, les seize temps s'écrivent $t_{ij}=t_i+t_j$. Quatre valeurs indépendantes au plus subsistent par cible, puis deux après élimination des deux coordonnées ici. Le rang total atteint donc 32. Même le rang 224 laisse au moins 800 directions de carte hors de portée des données.
+\block{La réflectivité partagée est une hypothèse forte}
+Autoriser un coefficient complexe par couple supprime l'information de phase entre canaux. Avec quatre profondeurs en monostatique large, la RMSE passe de 18,99 à 19,72~m/s. Ces erreurs de carte ne sont pas directement comparables à celles du \href{https://github.com/hacheleroy/US-speed-of-sound/blob/main/docs/main.tex}{modèle en transmission}, qui impose un bruit de 10~ns et des points d'arrivée fixes.
+\foot{Information locale après élimination des paramètres de nuisance}
+\newpage
+\head{Du signal IQ à la distribution de vitesse}{Dérivation et conditions de reproduction \quad / \quad Simulations CPU}
+\block{1. Un point, une réflectivité complexe inconnue}
+En unités SI, soit $r_u=\sqrt{(x-u)^2+z^2}$ et $\tau_m=(r_{u_m}+r_{v_m})/c$ pour le couple $m$. En monostatique, $\tau(u)^2=4[u^2-2xu+x^2+z^2]/c^2$. Trois positions distinctes donnent les coefficients $A,B,C$ du polynôme. Pour des temps absolus exacts, une horloge connue et $z>0$, on obtient $c=2/\sqrt A$, $x=-B/(2A)$ et $z=\sqrt{C/A-x^2}$. Au centre seul, pour $x=0$, la direction $\delta z/z=\delta c/c$ est invisible.
+ 
+Pour les fréquences physiques $f_k$ on pose $a_{mk}=p_k\exp(-2\pi i f_k\tau_m)$ et $y=\alpha a+\epsilon$, avec $\alpha\sim\mathcal{CN}(0,1)$, $\epsilon\sim\mathcal{CN}(0,V I)$ et $V=1/16$. On note $M=a^*a=16$. Compléter le carré en $\alpha$ et intégrer donne, pour $\theta=(c,t,x)$ et $t=2z/c$,
+\[
+ \alpha\mid y,\theta\sim\mathcal{CN}\!\left(\frac{a^*y}{V+M},\frac{V}{V+M}\right),
+\quad p(\theta\mid y)\ \propto\ \frac{p(\theta)}{V+M}
+ \exp\!\left(\frac{|a^*y|^2}{V(V+M)}\right).
+\]
+Une phase commune peut absorber un retard commun en monochromatique. Avec un coefficient libre par trace et fréquence, tout jeu de retards peut être absorbé. Ici $\alpha$ est partagé. Les neuf fréquences de 3 à 7~MHz par pas de 0,5~MHz ont un poids gaussien d'amplitude centré à 5~MHz, d'écart-type 1,2~MHz, avec $\sum p_k^2=1$. Le pas crée une périodicité de 2~µs. La fenêtre supposée connue $t\sim U[25{,}5,26{,}5]$~µs limite cette ambiguïté. On prend $c\sim U[1440,1640]$~m/s indépendamment, ce qui induit une dépendance initiale sur $(c,z)$.
+\block{2. Information locale pour une carte hétérogène}
+Au voisinage de 1540~m/s et $|\alpha|=1$, on élimine les deux composantes de $\alpha$ par projection orthogonale à $a$. La dérivée en retard vaut $-2\pi i f_k\alpha a_{mk}$. La partie réelle du produit de Gram projeté, multipliée par $2/V$, donne, avec $\mu_j=\sum p_k^2 f_k^j$ et $J=\mathbf{1}\mathbf{1}^\top/M$,
+\[
+ W^\top W=\frac{8\pi^2}{V}(\mu_2 I-\mu_1^2 J),\qquad
+ \delta\tau=A\,\delta s+B\,\delta(x,z),\qquad H=Q^\top WA .
+\]
+$A$ somme les longueurs aller et retour par pixel. $B$ dérive les temps par rapport aux coordonnées. Les colonnes de $Q$ forment une base orthonormée de $\ker((WB)^\top)$ par cible. En empilant $H$, on simule directement $d=H\delta s+\eta$, $\eta\sim\mathcal N(0,I)$. Pour $K_{ij}=100\exp(-r_{ij}/2{,}5)$ en $(\mu\mathrm{s/m})^2$ avec $r$ en mm, la loi conditionnelle est gaussienne de covariance $D=(K^{-1}+H^\top H)^{-1}$ et moyenne $DH^\top d$. On inverse la lenteur moyenne pour estimer la vitesse. C'est une expérience gaussienne locale. Les observations de carte ne sont pas des signaux IQ propagés.
+\block{3. Ce qui reste à vérifier}
+Ces simulations omettent les échos superposés, la diffraction, la réfraction et la réponse électroacoustique. Tester d'abord deux points non étiquetés puis du speckle simulé avec k-Wave. Contrôler les retards, la phase et la couverture sur des canaux réservés. La méthode \href{https://doi.org/10.1016/j.ultras.2020.106168}{CUTE de Stähli et coll. (2020)} offre une comparaison après formation de voies. Les \href{https://huggingface.co/datasets/nvidia/NV-Raw2Insights-US}{IQ simulés de NVIDIA} constituent une piste de validation indépendante. Aucun signal RF réaliste ou expérimental n'a été traité ici.\par\vspace{4pt}
+{\small\color{gray}\textbf{Contrôle numérique.} Les quadratures utilisent $400\times250$ points pour $(c,t)$ et $320\times200\times100$ pour $(c,t,x)$. Sur les six premiers essais avec $x$ libre, multiplier chaque dimension par 1,5 change la moyenne de $c$ de 0,025~m/s au plus. Les intervalles bootstrap utilisent 5\,000 rééchantillonnages d'essais appariés.}
+\foot{Sources numériques et tests dans le dossier reflection}
+\end{document}

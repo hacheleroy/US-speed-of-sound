@@ -2,6 +2,8 @@
 
 An ultrasound pulse travels faster through some materials than others. By measuring how long pulses take to cross an object along different paths, we can build a map of the local speed of sound.
 
+[Transmission](#what-a-second-view-reveals) · [Single-probe pulse-echo](#what-can-a-single-probe-measure) · [Pulse-echo research note (PDF, French)](reflection/Reflection.pdf)
+
 **Is it better to take more measurements from one side or add a second view?** In this simulation, two views at right angles reduced the average map error by **22.1%** at the same measurement count.
 
 ## What a second view reveals
@@ -25,7 +27,7 @@ Even 1,024 measurements from one view gave a larger error than 256 split across 
 
 For each of 256 simulated maps, we computed the root mean square error (RMSE) across pixels, then averaged those errors. Lower is better. The figure above shows a separate example with two distinct regions.
 
-**Scope.** The simulation places transmitters and receivers on opposite sides of the object and assumes sound travels in straight lines. A conventional probe that sends and receives echoes from the same side would require a different model.
+**Scope.** The simulation places transmitters and receivers on opposite sides of the object and assumes sound travels in straight lines. The [pulse-echo study](reflection/) below uses a separate model for a probe that sends and receives on the same side.
 
 <details>
 <summary>How the maps and uncertainty estimates are calculated</summary>
@@ -40,7 +42,17 @@ The 256 test maps follow the same statistical assumptions as the model. With two
 
 </details>
 
-## Try it yourself
+## What can a single probe measure?
+
+A single echo time tells us the ratio of depth to sound speed. Measuring the same reflector from several positions lets us use the curvature of the arrival times to estimate both. The [pulse-echo benchmark](reflection/) compares five layouts with 16 traces each and integrates out the unknown complex reflectivity.
+
+Across 256 simulated trials, fixing a reflector 0.1 mm away from its actual lateral position gave a sound-speed RMSE of 20.51 m/s. Estimating that position jointly with speed and depth reduced the error to **9.98 m/s** on the same echoes, using a 30 mm monostatic aperture.
+
+The nonlinear experiment uses synthetic IQ spectra for one point in a homogeneous medium. A separate linearized map experiment assumes distinguishable echoes. Neither experiment has been validated on realistic RF data.
+
+[Run the pulse-echo experiments](reflection/README.md) · [Read the note (PDF, French)](reflection/Reflection.pdf) · [View the IQ results](reflection/results/iq.csv)
+
+## Try the transmission model
 
 From the repository root, run the [two-cell example](reference.py) with Python alone.
 
