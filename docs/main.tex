@@ -1,0 +1,60 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=18mm,bottom=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsfonts,booktabs,xcolor}
+\definecolor{ink}{HTML}{152F46}
+\definecolor{accent}{HTML}{006F68}
+\definecolor{muted}{HTML}{486276}
+\usepackage[colorlinks=true,urlcolor=accent]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\headnote}[3]{%
+{\sffamily\small\bfseries\color{accent} ULTRASOUND INVERSE PROBLEMS\quad /\quad #1\hfill 22 DEC 2026}\par
+{\color{accent}\hrule height 1pt}\vspace{9pt}
+{\sffamily\fontsize{22}{25}\selectfont\bfseries #2\par}
+{\sffamily\color{muted} Henri Leroy \enspace / \enspace Maxence Noble\hfill #3\par}\vspace{5pt}}
+\newcommand{\block}[1]{\par\vspace{8pt}{\sffamily\large\bfseries\color{accent}#1\par}\nopagebreak}
+\newcommand{\sources}[1]{\par\vfill{\color{muted}\hrule}\vspace{4pt}{\sffamily\small #1\par}}
+\linespread{1.09}\begin{document}
+\color{ink}
+\headnote{03\enspace SOUND SPEED}{Sound speed from sparse ultrasound data}{Analytic reference}
+
+\textbf{Which spatial variations can the measured channels resolve?} A two-cell calculation isolates the effect of acquisition geometry. The main open problem is to validate an affordable model of complex channel data when reflectivity is also unknown.
+
+\block{Inference target}
+Let $c(\mathbf r)$ denote sound speed, $\rho(\mathbf r)$ effective reflectivity and $\Omega$ the measured transmit--receive pairs. The forward operator $H$ predicts complex IQ. With noise $\epsilon$, the intended model is
+\[
+ y_\Omega=P_\Omega H(c,\rho)+\epsilon,\qquad
+ p(c\mid y_\Omega)\propto\int p(y_\Omega\mid c,\rho)\,p(c,\rho)\,d\rho.
+\]
+Changes in reflectivity can compensate for some travel-time errors. Integrating over plausible reflectivities should reveal where the data constrain $c$ and how uncertainty affects refocusing.
+
+\block{A geometry check with two cells}
+For fixed paths, residual travel times satisfy $d=L\,\delta s+\eta$, where $\delta s$ contains perturbations of slowness $1/c$ and each row of $L$ gives lengths in the two cells. Assume independent Gaussian priors with standard deviation $10\,\mu\mathrm{s/m}$ and independent timing noise of $10$ ns. Gaussian conditioning gives the following uncertainty in $\delta s_1-\delta s_2$.
+
+\smallskip
+{\sffamily\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\toprule
+Path lengths in the two cells & Contrast standard deviation ($\mu$s/m)\\
+\midrule
+Prior alone & 14.1421\\
+One symmetric path, $(10,10)$ mm & 14.1421\\
+Add a second path, $(15,5)$ mm & \textbf{2.7702}\\
+\bottomrule
+\end{tabular*}\par}
+Repeating the symmetric path improves the sum while leaving the contrast unconstrained. The asymmetric path measures part of that contrast. This check has prescribed paths and no reflectivity. It does not validate an IQ likelihood.
+
+\block{Next experiment with a known sound-speed map}
+\textbf{Validate the physics.} Start with one NV-Raw2Insights-US phantom. The dataset provides 923 simulations, $180\times180$ transmit--receive pairs and $32\times32$ reference maps. Verify geometry, time zero, units and baseband phase. Change reflectivity at fixed $c$ and then vary $c$ at fixed reflectivity to isolate model errors.
+
+\textbf{Test sparse masks.} Split by phantom. At equal channel counts compare sparse transmit, sparse receive and distributed masks. Withhold reciprocal pairs together. Compare a constant-speed assumption, regularized inversion and posterior inference by map RMSE, interval coverage and width, held-out complex residuals and focus change.
+
+\textbf{Transfer cautiously.} The Siemens in-vivo set has 590 acquisitions from 15 adults. Use it for signal consistency and refocusing. Quantitative map calibration needs known sound speeds. Active channel selection can follow the passive comparison.
+
+\sources{\href{https://huggingface.co/datasets/nvidia/NV-Raw2Insights-US}{NV-Raw2Insights-US}\hfill
+\href{https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/siemens-healthineers}{Open-H-RF / Siemens}\hfill
+\texttt{US-speed-of-sound / reference.py}}
+\end{document}
