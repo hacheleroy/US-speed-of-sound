@@ -42,6 +42,12 @@ The 256 test maps follow the same statistical assumptions as the model. With two
 
 </details>
 
+## Can a neural network fill in missing information?
+
+A [small neural network](docs/learned_maps.md) corrected a single-view transmission map while preserving its predicted travel times. On 256 new maps with elliptical inclusions, average error fell from **10.50 to 8.11 m/s**. On Gaussian fields it rose from **18.02 to 18.65 m/s**. The same measurements can support several maps, so a good fit to travel times alone cannot validate a learned correction.
+
+[Compare the maps](results/learned_maps/examples.png) · [Train on CPU](docs/learned_maps.md#reproduce-on-cpu) · [Code](learned_maps.py)
+
 ## What can a single probe measure?
 
 A single echo time tells us the ratio of depth to sound speed. Measuring the same reflector from several positions lets us use the curvature of the arrival times to estimate both. The [pulse-echo benchmark](reflection/) compares five layouts with 16 traces each and integrates out the unknown complex reflectivity.
