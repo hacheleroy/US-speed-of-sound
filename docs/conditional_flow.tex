@@ -1,0 +1,15 @@
+\clearpage\normalsize
+\section{Can a flow preserve two plausible maps?}
+A single transmission view cannot distinguish equal and opposite horizontal layers. Projecting a learned correction into the null space preserves predicted delays, yet increased the error on Gaussian fields from 18.02 to 18.65 m/s after training on inclusions. We therefore ask whether a model can recover the probabilities of alternative maps.
+
+\paragraph{A reference with two modes.}
+On the same $32\times32$ grid we draw a sign $b=\pm1$ with equal probability, then $x\mid b\sim\mathcal N(bm,K)$. The template $m$ combines invisible layers and a weak lateral signature. For data $y=Ax+\epsilon$, set $S=AKA^\top+\sigma^2 I$, $G=KA^\top S^{-1}$, $C=K-GAK$ and $r=m-GAm$. Both modes have covariance $C$ and means $Gy\pm r$. Their log odds are $\ell=2(Am)^\top S^{-1}y$.
+
+Only one coordinate is non-Gaussian. With $d^2=r^\top C^{-1}r$, the contrast $z=r^\top C^{-1}(x-Gy)/d$ has unit variance within each mode and means $\pm3.01$. A neural field learns the velocity $z_1-z_0$ along $(1-t)z_0+tz_1$, conditional on $t$ and $\ell$, starting from standard normal noise. We sample the other coordinates analytically.
+\resultplot{0.97}{flow.png}{\textbf{One observation, two reconstructions.} The example has posterior mode probability closest to one half. The two maps use different contrast quantiles and independent Gaussian residuals.}
+
+On 512 new simulations, the mean one-dimensional Wasserstein distance to the exact conditional distribution fell from 0.666 for a Gaussian with matched moments to 0.127 and 0.125 for 8 and 16 midpoint steps. We used 128 quantiles per case. At 16 steps, central 95\% intervals covered 94.7\% of true contrasts, compared with 95.3\% for the reference.
+
+\paragraph{What remains open.}
+This controlled transmission example supplies the sufficient statistic and the ambiguous direction. In a separate pulse-echo simulation, estimating lateral position jointly reduced sound-speed RMSE from 20.51 to 9.98 m/s. Can a conditional flow learn several uncertain directions directly from echoes while preserving coverage on new geometries?
+\resources{US-speed-of-sound}{conditional_flow.py}{Flow matching and analytic reference}

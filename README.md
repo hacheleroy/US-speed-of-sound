@@ -48,6 +48,29 @@ A [small neural network](docs/learned_maps.md) corrected a single-view transmiss
 
 [Compare the maps](results/learned_maps/examples.png) · [Train on CPU](docs/learned_maps.md#reproduce-on-cpu) · [Code](learned_maps.py)
 
+## Can a conditional flow recover both solutions?
+
+We constructed a transmission problem with two plausible layer arrangements. On **512 new maps**, a neural flow reduced mean Wasserstein distance to the exact contrast distribution from **0.666 to 0.125** compared with a Gaussian of the same mean and variance. Its central 95% intervals covered 94.7% of true contrasts.
+
+![A bimodal posterior and two conditional maps from the same simulated observation](results/conditional_flow/flow.png)
+
+<details>
+<summary>What the flow learns and how to run it</summary>
+
+The two prior components have opposite mean maps and a shared covariance. An invisible top–bottom pattern is paired with a weak lateral signal. Conditioning on 256 travel times leaves one non-Gaussian direction. We supply that direction and the analytic log odds to isolate the sampling problem. The network learns only the scalar flow. Independent Gaussian residuals complete the 32 × 32 maps.
+
+Two 48-unit tanh layers regress the velocity of a straight interpolation from independent standard normal noise to the target contrast. We train on 90 batches of 8,192 fresh scalar pairs, then integrate with an explicit midpoint solver. The figure selects the test case closest to equal mode probabilities. Distances average absolute quantile errors at 128 midpoint probabilities in whitened contrast units. Eight steps scored 0.127 and sixteen scored 0.125. This experiment does not establish full-map calibration on experimental echoes.
+
+```bash
+python -m pip install -r requirements-ml.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_conditional_flow
+python conditional_flow.py
+```
+
+[Source](conditional_flow.py) · [Metrics and loss](results/conditional_flow/metrics.json) · [LaTeX section](docs/conditional_flow.tex)
+</details>
+
 ## What can a single probe measure?
 
 A single echo time tells us the ratio of depth to sound speed. Measuring the same reflector from several positions lets us use the curvature of the arrival times to estimate both. The [pulse-echo benchmark](reflection/) compares five layouts with 16 traces each and integrates out the unknown complex reflectivity.
