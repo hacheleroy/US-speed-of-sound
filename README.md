@@ -1,58 +1,68 @@
-# Speed of sound from sparse ultrasound measurements
+# Mapping the speed of sound with ultrasound
 
-**22 December 2026 · Synthetic straight-ray transmission.** At equal measurement count, two orthogonal views reduced average map RMSE by 22.1% relative to a full-aperture single view. In this geometry two views with 256 rays also outperformed 1,024 rays collected from a single view. Access to opposite sides of the object is assumed.
+An ultrasound pulse travels faster through some materials than others. By measuring how long pulses take to cross an object along different paths, we can build a map of the local speed of sound.
 
-![True speed, reconstructions and posterior uncertainty](results/tomography_maps.png)
+**Is it better to take more measurements from one side or add a second view?** In this simulation, two views at right angles reduced the average map error by **22.1%** at the same measurement count.
 
-## Results
+## What a second view reveals
 
-| Geometry | Rays | Mean RMSE ± SE (m/s) | Coverage | Mean interval width (m/s) | Phantom RMSE ± SD (m/s) |
-|---|---:|---:|---:|---:|---:|
-| Central half · 16 × 16 | 256 | 20.19 ± 0.08 | 95.2% | 78.94 | 15.51 ± 0.13 |
-| Full · 16 × 16 | 256 | 17.71 ± 0.07 | 95.2% | 69.88 | 12.47 ± 0.14 |
-| Orthogonal · 2 × (8 × 16) | 256 | 13.80 ± 0.03 | 95.0% | 53.66 | 7.12 ± 0.11 |
-| Full · 32 × 32 | 1,024 | 14.99 ± 0.07 | 95.1% | 58.99 | 11.66 ± 0.36 |
+Imagine two horizontal layers of equal thickness. Sound travels faster through the top one. Swapping the layers leaves the total travel time unchanged for any straight path from top to bottom. A pulse traveling sideways through just one layer can tell them apart.
 
-The first error column averages map RMSE across 256 prior draws with independent timing noise. Standard errors use fields as the sampling unit. Coverage averages the within-field fraction of true pixels in marginal 95% intervals. The separate phantom has abrupt inclusions at 1490 and 1590 m/s on a 1540 m/s background. The final column summarizes 128 new noise draws on this one phantom. A constant 1540 m/s reconstruction gives 20.73 m/s on the phantom. The maps show a separate noise draw. Only the matched simulations assess internal calibration.
+![The top row compares the true sound speed with three reconstructions. The two-view reconstruction separates the slow and fast regions most clearly. The bottom row shows uncertainty.](results/tomography_maps.png)
 
-## What one view cannot recover
+The top row shows the simulated object, two single-view reconstructions and a reconstruction combining top-to-bottom and left-to-right measurements. In the bottom row, darker colors mean less uncertainty.
 
-Any laterally uniform depth profile with zero integrated slowness perturbation gives zero delay on all top-to-bottom straight rays. Sampling more rays between those faces cannot resolve it. With 256 full-aperture rays, the posterior SD for the top–bottom mean difference is 98.4% of its prior SD. Both orthogonal contrasts retain 8.9% in the two-view design. A correlated prior can indirectly reduce uncertainty in an unobserved direction.
+## How much did the map improve?
 
-![Map RMSE and uncertainty of lateral and depth contrasts](results/tomography_geometry.png)
+Even 1,024 measurements from one view gave a larger error than 256 split across two views.
 
-## Forward model
+| Measurement setup | Paths | Average map error (m/s) |
+|---|---:|---:|
+| One view, middle half | 256 | 20.19 |
+| One view, full width | 256 | 17.71 |
+| Two perpendicular views | 256 | **13.80** |
+| One view, full width | 1,024 | 14.99 |
 
-[Tomography code](tomography.py) traces segments through a 32 × 32 grid of 1 mm pixels. A vertical ray on a boundary averages adjacent cells. A row of A holds path lengths in mm. Multiplying by the slowness perturbation in µs/m gives residual travel time in ns. Timing errors have independent 10 ns SD. The Gaussian prior has zero mean perturbation, 10 µs/m SD and exponential spatial covariance with 2.5 mm length scale.
+For each of 256 simulated maps, we computed the root mean square error (RMSE) across pixels, then averaged those errors. Lower is better. The figure above shows a separate example with two distinct regions.
 
-The posterior uses the full covariance and a Cholesky solve in measurement space. We invert posterior mean slowness for a speed estimate and reverse quantile order on inversion. An independent precision-matrix test checks the gain and covariance. The experiments assume known noise, exact geometry and a matched forward model without refraction, diffraction or reflectivity.
+**Scope.** The simulation places transmitters and receivers on opposite sides of the object and assumes sound travels in straight lines. A conventional probe that sends and receives echoes from the same side would require a different model.
 
-## Reproduce
+<details>
+<summary>How the maps and uncertainty estimates are calculated</summary>
 
-Tested with Python 3.12.16 on CPU. Create a fresh environment and run the following from the repository root. The full experiment uses NumPy, SciPy and Matplotlib. The initial `reference.py` example uses the standard library alone.
+The model divides a 32 mm square into 32 × 32 pixels. Each travel time is a sum of the time spent in each pixel along the path. This makes the calculation linear in *slowness*, the time needed to travel a unit distance.
+
+The model assumes nearby pixels tend to have similar slowness. It combines that assumption with noisy travel times to calculate a Gaussian probability distribution over maps. The reconstructed speeds are the reciprocals of the estimated mean slowness values. The bottom row shows the standard deviation of slowness.
+
+The 256 test maps follow the same statistical assumptions as the model. With two views, the 95% intervals contained the true pixel speed 95.0% of the time on average. A separate test repeats the measurement 128 times with different noise on the fixed object shown above.
+
+[Compare all seven layouts](results/tomography_geometry.png) · [Simulation settings](results/settings.json) · [Map data](results/maps.json)
+
+</details>
+
+## Try it yourself
+
+From the repository root, run the [two-cell example](reference.py) with Python alone.
+
+```sh
+python reference.py
+```
+
+The first path crosses both cells equally, so it leaves the uncertainty in their difference in travel time per metre unchanged. The second path crosses more of one cell than the other. Watch the uncertainty drop from 14.14 to 2.77 µs/m.
+
+<details>
+<summary>Run the tests and reproduce the figures</summary>
+
+Tested with Python 3.12 on CPU. Run these commands in a fresh virtual environment from the repository root. They overwrite the generated files in `results/`.
 
 ```sh
 python -m pip install -r requirements.txt
 export OPENBLAS_NUM_THREADS=1
 python -m unittest -v
-python reference.py
 python tomography.py
 python figures.py
 ```
 
-Compile [the research note](docs/main.tex) from `docs/` with pdfLaTeX after generating the figures. Re-running the scripts replaces generated files in `results/`. Floating-point and rendering differences are possible across systems.
+</details>
 
-[Seven geometries](results/metrics.csv) include sparse transmit and sparse receive. [Settings](results/settings.json) and [maps](results/maps.json) record the simulation parameters and figure data. Seed offsets 0, 1 and 2 give fields, primary noise and repeated phantom noise. Designs of equal size reuse the same noise draws.
-
-## Original two-cell check
-
-The unknowns are slowness perturbations in s/m. A row of the design matrix contains path lengths in metres, so the observation is a residual travel time in seconds. Independent prior standard deviations are 10 microseconds/m and independent timing errors have standard deviation 10 ns. The posterior standard deviation of the difference between cells is 14.1421 microseconds/m initially and after a (10, 10) mm path. Adding a (15, 5) mm path reduces it to 2.7702 microseconds/m. Repeating the symmetric path cannot resolve the difference. This check is linear and Gaussian, with prescribed paths and no reflectivity.
-
-## Next experiment in reflection
-
-1. Check one [NV-Raw2Insights-US simulation](https://huggingface.co/datasets/nvidia/NV-Raw2Insights-US) for axis order, geometry, time zero, demodulation phase and physical coordinate units. Keep the validation partition untouched during model selection.
-2. Validate timing and phase on simple phantoms before fitting spatial maps. Perturb reflectivity at fixed sound speed and then reverse the test. Compare uniform speed and regularized inversion with posterior estimates.
-3. At equal measurement counts compare sparse transmit, sparse receive and distributed masks. Split by phantom. Withhold reciprocal channel pairs together and prevent full-aperture inputs from leaking into masked inference.
-4. Report map RMSE (m/s), marginal interval coverage and width, held-out complex residuals and focus change. The [Siemens subset](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/siemens-healthineers) can support transfer checks without quantitative in-vivo coverage claims.
-
-No recordings are bundled. Keep local measurements and generated outputs outside version control.
+[Full results](results/metrics.csv) · [Reconstruction code](tomography.py) · [Research note (LaTeX)](docs/main.tex)
