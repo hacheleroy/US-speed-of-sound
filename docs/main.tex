@@ -1,12 +1,16 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=21mm,top=18mm,bottom=18mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amsfonts,booktabs,xcolor}
+\usepackage{graphicx,lmodern,amsmath,amsfonts,booktabs,xcolor}
 \definecolor{ink}{HTML}{152F46}
 \definecolor{accent}{HTML}{006F68}
 \definecolor{muted}{HTML}{486276}
 \usepackage[colorlinks=true,urlcolor=accent]{hyperref}
 \pagestyle{empty}
+\graphicspath{{./}{../results/}}
+\newcommand{\panel}[2]{\par\vspace{3pt}\noindent\includegraphics[width=\linewidth]{#1}\par
+{\small\color{muted}#2\par}}
+\newcommand{\sourceline}[2]{\sources{\href{https://github.com/hacheleroy/#1}{#1}\hfill #2 \hfill \thepage\ / 2}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
 \setlength{\emergencystretch}{1.5em}
@@ -19,42 +23,48 @@
 \newcommand{\sources}[1]{\par\vfill{\color{muted}\hrule}\vspace{4pt}{\sffamily\small #1\par}}
 \linespread{1.09}\begin{document}
 \color{ink}
-\headnote{03\enspace SOUND SPEED}{Sound speed from sparse ultrasound data}{Analytic reference}
+\headnote{03\enspace SOUND SPEED}{Which paths resolve sound speed?}{2D transmission}
 
-\textbf{Which spatial variations can the measured channels resolve?} A two-cell calculation isolates the effect of acquisition geometry. The main open problem is to validate an affordable model of complex channel data when reflectivity is also unknown.
+\textbf{Two orthogonal views reduced average map error by 22\% at a fixed budget of 256 rays.} Across 256 simulated fields, mean RMSE fell from 17.71 to 13.80 m/s. Even 1,024 rays in a single view left a larger error of 14.99 m/s. These comparisons assume straight paths through a square with access to opposite faces.
 
-\block{Inference target}
-Let $c(\mathbf r)$ denote sound speed, $\rho(\mathbf r)$ effective reflectivity and $\Omega$ the measured transmit--receive pairs. The forward operator $H$ predicts complex IQ. With noise $\epsilon$, the intended model is
-\[
- y_\Omega=P_\Omega H(c,\rho)+\epsilon,\qquad
- p(c\mid y_\Omega)\propto\int p(y_\Omega\mid c,\rho)\,p(c,\rho)\,d\rho.
-\]
-Changes in reflectivity can compensate for some travel-time errors. Integrating over plausible reflectivities should reveal where the data constrain $c$ and how uncertainty affects refocusing.
+\panel{tomography_maps.png}{\textbf{Figure 1.} Top row, a fixed two-inclusion phantom and three reconstructions from one noise realization. Bottom row, marginal slowness uncertainty before and after conditioning. All three designs use 256 rays. With a fixed linear model the covariance depends on geometry and noise alone.}
 
-\block{A geometry check with two cells}
-For fixed paths, residual travel times satisfy $d=L\,\delta s+\eta$, where $\delta s$ contains perturbations of slowness $1/c$ and each row of $L$ gives lengths in the two cells. Assume independent Gaussian priors with standard deviation $10\,\mu\mathrm{s/m}$ and independent timing noise of $10$ ns. Gaussian conditioning gives the following uncertainty in $\delta s_1-\delta s_2$.
+\block{Separate tests for accuracy and uncertainty}
+On a 32 mm square, the phantom has two inclusions at 1490 and 1590 m/s against a 1540 m/s background. A homogeneous reconstruction has 20.73 m/s RMSE. The phantom column below averages RMSE over 128 timing-noise realizations. Other columns use 256 distinct fields drawn from the model prior, with independent noise. Coverage is the mean fraction of pixels inside their marginal 95\% intervals.
 
-\smallskip
-{\sffamily\small\renewcommand{\arraystretch}{1.2}
-\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+{\small\sffamily\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}
 \toprule
-Path lengths in the two cells & Contrast standard deviation ($\mu$s/m)\\
+Geometry & Rays & Phantom & Prior draws & Coverage \\
 \midrule
-Prior alone & 14.1421\\
-One symmetric path, $(10,10)$ mm & 14.1421\\
-Add a second path, $(15,5)$ mm & \textbf{2.7702}\\
+Central half, $16\times16$ & 256 & 15.51 & 20.19 & 95.2\%\\
+Full, $16\times16$ & 256 & 12.47 & 17.71 & 95.2\%\\
+Orthogonal, $2\times(8\times16)$ & 256 & \textbf{7.12} & \textbf{13.80} & 95.0\%\\
+Full, $32\times32$ & 1,024 & 11.66 & 14.99 & 95.1\%\\
 \bottomrule
 \end{tabular*}\par}
-Repeating the symmetric path improves the sum while leaving the contrast unconstrained. The asymmetric path measures part of that contrast. This check has prescribed paths and no reflectivity. It does not validate an IQ likelihood.
+{\small\color{muted} Both error columns are in m/s. Pixelwise coverage on prior draws measures internal calibration. The fixed phantom probes a different, piecewise-constant structure.}
 
-\block{Next experiment with a known sound-speed map}
-\textbf{Validate the physics.} Start with one NV-Raw2Insights-US phantom. The dataset provides 923 simulations, $180\times180$ transmit--receive pairs and $32\times32$ reference maps. Verify geometry, time zero, units and baseband phase. Change reflectivity at fixed $c$ and then vary $c$ at fixed reflectivity to isolate model errors.
+\sourceline{US-speed-of-sound}{Geometry and map recovery}
+\newpage
+\headnote{03\enspace SOUND SPEED}{Why one view misses layers}{Analytic posterior}
 
-\textbf{Test sparse masks.} Split by phantom. At equal channel counts compare sparse transmit, sparse receive and distributed masks. Withhold reciprocal pairs together. Compare a constant-speed assumption, regularized inversion and posterior inference by map RMSE, interval coverage and width, held-out complex residuals and focus change.
+\block{A direction the data cannot see}
+Take a perturbation constant across each horizontal layer, positive in the top half and equally negative in the bottom half. Every straight ray joining the upper and lower boundaries travels the same distance through both halves. Its total delay perturbation is exactly zero. Adding more such rays leaves the ambiguity intact. A perpendicular view resolves much of it.
 
-\textbf{Transfer cautiously.} The Siemens in-vivo set has 590 acquisitions from 15 adults. Use it for signal consistency and refocusing. Quantitative map calibration needs known sound speeds. Active channel selection can follow the passive comparison.
+\panel{tomography_geometry.png}{\textbf{Figure 2.} Labels give transmitters, receivers and total ray count. The contrasts in B subtract mean slowness in opposite halves. The ratio measures the remaining fraction of prior standard deviation. The orthogonal pair has the same ratio for both directions.}
 
-\sources{\href{https://huggingface.co/datasets/nvidia/NV-Raw2Insights-US}{NV-Raw2Insights-US}\hfill
-\href{https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/siemens-healthineers}{Open-H-RF / Siemens}\hfill
-\texttt{US-speed-of-sound / reference.py}}
+For 256 full-aperture rays in one view, the posterior retains 98.4\% of prior uncertainty for the top--bottom contrast and 3.2\% for left--right. With two views, both ratios are 8.9\%. Spatial prior correlations explain why uncertainty can shrink slightly even along a null direction.
+
+\block{Model and assumptions}
+Let $s=1/c$ and $x=s-1/c_0$ with $c_0=1540$ m/s. The $32\times32$ grid has 1 mm pixels. Each row of $A$ contains exact path lengths through the cells. Under $x\sim\mathcal N(0,K)$ and $d=Ax+\epsilon$ with independent 10 ns Gaussian timing noise,
+\[
+ G=KA^\top(AKA^\top+\sigma^2 I)^{-1},\qquad
+ x\mid d\sim\mathcal N(Gd,\,K-GAK).
+\]
+The covariance decays exponentially with distance, with length 2.5 mm and prior SD 10 $\mu$s/m. We invert the posterior mean slowness for point estimates and reverse the bounds when transforming intervals to speed.
+
+\textbf{Next experiment.} Replace transmission times with reflected IQ and treat reflectivity as unknown. Validate phase and timing against \href{https://huggingface.co/datasets/nvidia/NV-Raw2Insights-US}{NV-Raw2Insights-US} before testing channel masks. The present benchmark omits diffraction, refraction and pulse-echo physics.
+
+\sourceline{US-speed-of-sound}{Seven designs \enspace / \enspace 256 prior draws}
 \end{document}

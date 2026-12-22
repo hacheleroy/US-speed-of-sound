@@ -1,0 +1,11 @@
+{
+  "n": 32,
+  "pixel_mm": 1,
+  "c0": 1540.0,
+  "noise_ns": 10.0,
+  "prior_sd_us_m": 10.0,
+  "correlation_mm": 2.5,
+  "seed": 221226,
+  "matched_fields": 256,
+  "fixed_baseline_rmse": 20.72890493972125
+}
