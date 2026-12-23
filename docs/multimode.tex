@@ -1,0 +1,17 @@
+\clearpage\normalsize
+\section{Can we sample several hidden contrasts at once?}
+We replace the scalar odds with 16 noisy travel times on an $8\times8$ transmission grid. Each of $d$ depth patterns integrates to zero along every ray. A weak lateral signature shares its sign. Neighbouring signs tend to agree. Given signs $s$, the hidden contrasts follow $\mathcal{N}(2.5s,I)$. Enumerating the $2^d$ sign vectors gives the exact posterior mixture.
+
+\paragraph{A controlled comparison.}
+We train a point regressor, a conditional flow and a diffusion model. Both samplers use 16 network evaluations per draw. The Gaussian control receives the exact posterior mean and covariance. For each dimension we test 256 fresh observations with 128 draws each.
+
+\resultplot{1.0}{modes.png}{\textbf{Two coordinates of the joint posterior.} Each row shows the test case with highest sign entropy for its dimension. The last two columns replace the input with its projection onto the known measurement signatures.}
+
+With three contrasts, the flow improved mean squared maximum mean discrepancy (MMD) from 0.00658 for the Gaussian to 0.00565. Diffusion reached 0.00636. Projecting the observations reduced these neural scores to 0.00459 and 0.00454.
+
+\paragraph{What the global score misses.}
+With six contrasts the Gaussian scored best among approximations (0.00266 versus 0.00854 for flow and 0.00878 for diffusion). Yet it assigned 24.9\% of marginal draws to the gap $|z_j|<1$, compared with 6.66\% analytically. Flow and diffusion gave 15.0\% and 12.3\%. All three overfilled the gap. These results concern simulated coefficients and one training seed.
+
+\paragraph{Question for Maxence.}
+Would a discrete sampler over signs followed by conditional continuous sampling recover the missing separation at the same inference cost?
+\resources{US-speed-of-sound}{multimode.py}{Joint contrast benchmark}

@@ -71,6 +71,36 @@ python conditional_flow.py
 [Source](conditional_flow.py) · [Metrics and loss](results/conditional_flow/metrics.json) · [LaTeX section](docs/conditional_flow.tex)
 </details>
 
+## What changes with several hidden contrasts?
+
+We now condition on 16 noisy travel times and sample three or six coupled slowness contrasts. With six contrasts the Gaussian with exact moments scored best on a global distribution metric, yet put **24.9%** of marginal draws between modes. The true probability is **6.66%**. Flow matching gave **15.0%** and diffusion **12.3%**.
+
+![First two coordinates of posterior samples for the highest-entropy test observation at each dimension](results/multimode/modes.png)
+
+<details>
+<summary>Exact reference, training and reproduction</summary>
+
+On an 8 × 8 grid, the depth patterns integrate to zero along all 16 rays. Each hidden coefficient has unit variance and mean ±2.5 given its sign. A lateral pattern sharing that sign leaves a weak signal in the travel times (10 ns noise SD). Neighbouring signs have a pairwise coupling of 0.4. Enumerating all 8 or 64 sign configurations gives the exact posterior. This is a transmission simulation with a prescribed prior.
+
+Each neural model has two 96-unit tanh layers trained on 262,144 simulated pairs. The point regressor achieved contrast RMSE 2.146 and 2.168 versus 2.148 and 2.156 for the exact conditional mean. The flow uses eight midpoint steps and diffusion uses sixteen deterministic velocity-prediction DDIM steps. Each uses 16 network evaluations per draw. The exploratory physics variant uses the sufficient statistic obtained by multiplying the observations by the transposed response matrix.
+
+| Hidden contrasts | Oracle Gaussian | Flow | Diffusion | Flow + physics | Diffusion + physics |
+|---|---:|---:|---:|---:|---:|
+| 3 | 0.00658 | 0.00565 | 0.00636 | 0.00459 | 0.00454 |
+| 6 | 0.00266 | 0.00854 | 0.00878 | 0.00779 | 0.00866 |
+
+Entries are mean squared maximum mean discrepancy to the analytic mixture over 256 held-out observations with 128 draws each. Lower is better within each row. The Gaussian kernel has squared bandwidth 6.25 times dimension. The unbiased estimate can be slightly negative. The JSON reports marginal 90% coverage, interval width and paired bootstrap intervals over observations for score differences. These intervals condition on a single training run. The two-coordinate plots select the most ambiguous test case by exact sign entropy.
+
+```bash
+python -m pip install -r requirements-ml.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_multimode
+python multimode.py
+```
+
+[Source](multimode.py) · [Metrics and intervals](results/multimode/metrics.json) · [LaTeX section](docs/multimode.tex)
+</details>
+
 ## What can a single probe measure?
 
 A single echo time tells us the ratio of depth to sound speed. Measuring the same reflector from several positions lets us use the curvature of the arrival times to estimate both. The [pulse-echo benchmark](reflection/) compares five layouts with 16 traces each and integrates out the unknown complex reflectivity.
