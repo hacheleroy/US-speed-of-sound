@@ -8,6 +8,26 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [New PyTorch benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a single probe recover spatial variations in sound speed?
+
+On **24 held-out k-Wave simulations**, a small CNN reduced map RMSE by 23% relative to estimating one speed per phantom. Most of the gain came from estimating the average speed. After subtracting each map's mean, the error fell by only 6%. These are [NVIDIA NV-Raw2Insights-US simulations](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/nv-raw2insights-us). The Delft measurements below answer a separate question about transmission.
+
+| Method | Wide receive angles | Narrow receive angles | Wide, after removing map means |
+|---|---:|---:|---:|
+| Fixed 1,540 m/s | 73.36 | 73.36 | 11.22 |
+| One fitted speed | 14.33 | 13.98 | 11.22 |
+| Spatial autofocus | 14.81 | 15.05 | 11.60 |
+| CNN | **11.03** | **11.35** | **10.59** |
+| Conditional flow, mean of 64 draws | 13.19 | 14.02 | 10.92 |
+
+All entries are RMSE in m/s over the 32 × 32 reference grid. We used 5 complete pilot acquisitions and 30 of 180 transmit events per remaining file, with 80 simulations for training and 20 for calibration. The CNN and conditional flow use phase and focusing features derived from IQ. Both networks were frozen before narrowing the receive angles.
+
+![First test phantom 0052 and worst flow case 0048, with samples and the distribution of mean speed](results/nvraw/draws.png)
+
+**Where does the uncertainty estimate fail?** The flow's nominal 90% intervals covered 92.1% of all test pixels, yet only 36.0% on case 0048. The lower row deliberately shows this failure. All metrics retain it. A simple ensemble of training residuals also achieved a slightly better probability score than the flow.
+
+[Methods, figures and data credits](nvraw/README.md) · [Run one case with pretrained weights](nvraw/README.md#reproduce-the-first-held-out-case) · [All test metrics](results/nvraw/transfer.json) · [Research note](docs/nvraw.tex)
+
 ## What happens on a real agar phantom?
 
 With 12 source views, **spreading them around the phantom reduced prediction error from 15.12 to 11.19 ns** relative to 12 adjacent views. We held out the same 612 central delays from nine views throughout. Predicting zero after calibration gives 14.10 ns RMSE.

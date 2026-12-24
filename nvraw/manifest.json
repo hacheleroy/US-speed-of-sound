@@ -1,0 +1,776 @@
+{
+  "0": {
+    "split": "pilot",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0000.hdf5",
+    "size": 231997440,
+    "sha256": "781e671b42dac8337c5ad1a135af60a34c40a5c156db1e97d2b359ff5fc39497"
+  },
+  "1": {
+    "split": "pilot",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0001.hdf5",
+    "size": 231997440,
+    "sha256": "b741e50f31ad31b8718f780b1e4c1bf39597e653134f7f1e77d988f9630e995d"
+  },
+  "2": {
+    "split": "pilot",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0002.hdf5",
+    "size": 231997440,
+    "sha256": "eb2e070989bb5dbc4e1d0da3894aa6836ae911473b8da45c32fc38cb93fad506"
+  },
+  "3": {
+    "split": "pilot",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0003.hdf5",
+    "size": 231997440,
+    "sha256": "cd9455a1876a5e02f76cd49b7ab22331dc57122de47dcf017636bf4807ffbac1"
+  },
+  "4": {
+    "split": "pilot",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0004.hdf5",
+    "size": 231997440,
+    "sha256": "59ed8ba64175891d49590ad130cf3c204c4dc0a0b50ea6d6707c25fc197fd9a1"
+  },
+  "679": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0679.hdf5",
+    "size": 231997440,
+    "sha256": "b948e5d6dce0472f8b76957630db2c77883c91446b8e9b0706b15ff213839bcf"
+  },
+  "6": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0006.hdf5",
+    "size": 231997440,
+    "sha256": "a8f0a8ab27d144ad3bc38209595b6fd01aaa4fbde7627d3e52427ee5d7ff83fe"
+  },
+  "100": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0100.hdf5",
+    "size": 231997440,
+    "sha256": "6b787d1553c0a4051fcf3f4a3c65ab30b31ff5ea4c8f0f867b0209fd8859ba7b"
+  },
+  "814": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0814.hdf5",
+    "size": 231997440,
+    "sha256": "25e170a7e838ce4871cd1ba026f141f7c2122b0f2c375dcb70c5a52949f46692"
+  },
+  "735": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0735.hdf5",
+    "size": 231997440,
+    "sha256": "6bb9359f1bfd0c4720d36d476597bf4acd083cc3cf6c1c093bcabff954ae0f0e"
+  },
+  "334": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0334.hdf5",
+    "size": 231997440,
+    "sha256": "11f5e5ca1021ab7eee815d23884c6afb57cab1c1b317e5c259602e8fd28b1280"
+  },
+  "208": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0208.hdf5",
+    "size": 231997440,
+    "sha256": "88a566c4f79b333037a276e5bcb858f874876f59439746fddb01153c931f1ab6"
+  },
+  "775": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0775.hdf5",
+    "size": 231997440,
+    "sha256": "5126e5e0e1cc4a579c5c455f6b75fd7e033a442819da3047cf051c6e10e8b7c0"
+  },
+  "47": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0047.hdf5",
+    "size": 231997440,
+    "sha256": "9d9a24c31417cddc5d0ef5f35a1ef6bb6daeb75aa4f70cd9b8c5c989534c36b5"
+  },
+  "344": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0344.hdf5",
+    "size": 231997440,
+    "sha256": "81b6181f400136ab0e2563229f43bd372f59bc0d75fed31517c512f40eff28d0"
+  },
+  "398": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0398.hdf5",
+    "size": 231997440,
+    "sha256": "a6da3543061002441b56173cb0f9b711efb3c725fd5e62b1e0fadee83347319e"
+  },
+  "370": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0370.hdf5",
+    "size": 231997440,
+    "sha256": "e1c0b211155b14aa558d4ebbad53ad4b731dee18d2888774dc115bf8a720ea7e"
+  },
+  "182": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0182.hdf5",
+    "size": 231931904,
+    "sha256": "2ca0e292693d1df3079cad04c5f2fc0d883f2cffb72c17d788a07265eac2a50f"
+  },
+  "397": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0397.hdf5",
+    "size": 231997440,
+    "sha256": "521d45e9f25819c1f49d7de4302e56f97dacdb4428ed496b1e1cbaab6b1ed519"
+  },
+  "49": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0049.hdf5",
+    "size": 231997440,
+    "sha256": "aa94ae518a3628787c8eef4bff0aa8c9ddc12ab9306890f91da9f61d3bdaf45d"
+  },
+  "285": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0285.hdf5",
+    "size": 231997440,
+    "sha256": "79f6475c26a7866da43e27b4aef74aea7ff03962c3d32ff0fe84eb647f2aa80b"
+  },
+  "118": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0118.hdf5",
+    "size": 231997440,
+    "sha256": "dffbda0759bcb1e5d07495ee7c4389cd6aa10ee604559fdbabd8ccfc9f80881e"
+  },
+  "454": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0454.hdf5",
+    "size": 231997440,
+    "sha256": "3c9d67f8694e5a3b5f2115401854cd91fc5f3733a9ea455962111f5b254011bb"
+  },
+  "608": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0608.hdf5",
+    "size": 231997440,
+    "sha256": "df58c28db10fff3f6b37e44d40a7210d9ab6f06e763ae9510ca6cc89139388cb"
+  },
+  "784": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0784.hdf5",
+    "size": 231997440,
+    "sha256": "a9a92520e49b11aea5a5d058e27191fc317d1003e5fa05c2ba17194d076230f3"
+  },
+  "256": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0256.hdf5",
+    "size": 231997440,
+    "sha256": "9fa2eacc6a970e0f511f318bb5f3318e02fb943746b25f5f55fa749ef949137a"
+  },
+  "499": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0499.hdf5",
+    "size": 231997440,
+    "sha256": "9158b2f9d680108ecc417f958e6015816ab73141e7250b6b48cffa396239a98d"
+  },
+  "388": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0388.hdf5",
+    "size": 231997440,
+    "sha256": "6a413f0a4e51fe5991e685d383157d56dee4c9852d2c840d91046c0d556943bb"
+  },
+  "534": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0534.hdf5",
+    "size": 231997440,
+    "sha256": "8a0e816970f3ca168f7f5ad1e3333b8946e98406717be48e8c02f61f1061a026"
+  },
+  "759": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0759.hdf5",
+    "size": 231997440,
+    "sha256": "31f27c0c582dc5081cb46fa2396442be17d3d415d811f0297b8ca781ea6ac6d9"
+  },
+  "448": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0448.hdf5",
+    "size": 231997440,
+    "sha256": "781e972d840dd7d150ee0d61bd54ae56ba644d5b372bd4d99f094f00a39815c3"
+  },
+  "704": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0704.hdf5",
+    "size": 231997440,
+    "sha256": "87de581d61b0d3501613c123df01df8ce20238dde8518bfac2f93849e0fbe216"
+  },
+  "78": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0078.hdf5",
+    "size": 231997440,
+    "sha256": "04bfc0454afc00bc41bb7f40f5b69b759129af9ba10fe35a41f72a2024cbe189"
+  },
+  "806": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0806.hdf5",
+    "size": 231997440,
+    "sha256": "4522871eebbbcc663585cb040ff50051ec738636c8e86b8dfb5e4b762b2a4a69"
+  },
+  "693": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0693.hdf5",
+    "size": 231997440,
+    "sha256": "01b69841357de6dc42645ecdc7d380c7982f603ec81e3a09fafd456f0c4b871b"
+  },
+  "577": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0577.hdf5",
+    "size": 231997440,
+    "sha256": "4c39bb7c04be3c850b2d54bb32833a0ab81c27e5288da82474df19d48c96ece5"
+  },
+  "352": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0352.hdf5",
+    "size": 231997440,
+    "sha256": "b13cb1707aca27d4e9fe7d232d49534948012263cf9bfac2a6a4c67e2b8def0f"
+  },
+  "216": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0216.hdf5",
+    "size": 231997440,
+    "sha256": "cd99d94200cb1785a7563102276c54638930a0a925c7322e6229c120c54b8758"
+  },
+  "7": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0007.hdf5",
+    "size": 231997440,
+    "sha256": "db6bbb53dbb90702794e86b4c49d704566bb3ddbb428f89356d930b9d2e5a00f"
+  },
+  "644": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0644.hdf5",
+    "size": 231997440,
+    "sha256": "65b735fbc5170ebc4c25c7534914460bc75bf661d4b3ee4fc9c58b1eb7fb6e4f"
+  },
+  "799": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0799.hdf5",
+    "size": 231997440,
+    "sha256": "1baaa9f03e315244d73e4d46667054224e3a44f1410374cdf72d610286862631"
+  },
+  "709": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0709.hdf5",
+    "size": 231997440,
+    "sha256": "035b491f254434396d9def9062fff2e52cd0387c1b527f630662e3036eef37d1"
+  },
+  "228": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0228.hdf5",
+    "size": 231997440,
+    "sha256": "668c00dadfbbd5d2d63ad570a81d1075df99e2cc04ba4442b446ae32b5200d2a"
+  },
+  "14": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0014.hdf5",
+    "size": 231997440,
+    "sha256": "eac921d01adce4fb37ff4195f769e62a070fffcd1468d28989ea9d6a42a293ee"
+  },
+  "603": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0603.hdf5",
+    "size": 231997440,
+    "sha256": "cad8301e343eb254f47024365b9c16f5514ee064a42c4938e3c42a87a1f997a4"
+  },
+  "72": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0072.hdf5",
+    "size": 231997440,
+    "sha256": "b58920f858d81546eb2c200686ff83a369feddd200dc9be779378d4e9a3468fc"
+  },
+  "291": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0291.hdf5",
+    "size": 231997440,
+    "sha256": "723a12e286e798fb612fe16762393ee8de9d6d28227dce4281cdc75e86f62159"
+  },
+  "337": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0337.hdf5",
+    "size": 231997440,
+    "sha256": "864044415a2cf5cdb7007c1dcaa2a848b2111e39a299ab49096b94b6c8cb57ba"
+  },
+  "431": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0431.hdf5",
+    "size": 231997440,
+    "sha256": "908a44b622e12211e23e855acb0dc5d08cf056aa84a9385dd06c73c287f87676"
+  },
+  "73": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0073.hdf5",
+    "size": 231997440,
+    "sha256": "6c2395268e2e06e9397680170223f81371b71f0dfe7f739a0ba71bbe6e58251e"
+  },
+  "728": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0728.hdf5",
+    "size": 231997440,
+    "sha256": "6fcd9006bd141fb9927355e0ad91c33c6af442e9b735e23ff83d2c47105ccb97"
+  },
+  "675": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0675.hdf5",
+    "size": 231997440,
+    "sha256": "452df16484573c3d3099b01ccf49e6758d91db445afd557b5e89006cbb0a83bd"
+  },
+  "11": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0011.hdf5",
+    "size": 231997440,
+    "sha256": "0a7c0419d73a1e68ffe86d1b260cdbf74a2633555736db3adefdd09358741ec8"
+  },
+  "189": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0189.hdf5",
+    "size": 231997440,
+    "sha256": "a4dcc02cde1c1850e874b3c1a3eb1d5ebc7d48f169b49d32ea95d126d4449107"
+  },
+  "811": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0811.hdf5",
+    "size": 231997440,
+    "sha256": "40fe78b5178a79446a41d30dbb13aee6b1863aba1a41581cb83fc29ba1a2646d"
+  },
+  "345": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0345.hdf5",
+    "size": 231997440,
+    "sha256": "c68d66d8f5f1d39f4d7a3b89c7d0f3d1520232c1c7d3e7b28a66542fd800cc51"
+  },
+  "568": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0568.hdf5",
+    "size": 231997440,
+    "sha256": "4c6a875ea01a905e7119241782acf9ac14df0d6edad3b4b7fda95e7149a561e9"
+  },
+  "24": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0024.hdf5",
+    "size": 231997440,
+    "sha256": "0d27fc36edf910a6d77434f1531d07aa2c961ae8742abb0e4a8d660da71c4031"
+  },
+  "592": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0592.hdf5",
+    "size": 231997440,
+    "sha256": "65f44836db0071f614e5697132aba7ee4b6b7271a760f5d592a84a22dd66cac3"
+  },
+  "803": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0803.hdf5",
+    "size": 231997440,
+    "sha256": "30e03b4046a0c1b002d4d3b05af5ac17addd86979df48dea0abe467269d1b6d5"
+  },
+  "77": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0077.hdf5",
+    "size": 231997440,
+    "sha256": "b031ac26c99fdd97fd95164285b4a61bee8b4fe93e70d7f3d36bd098c605fa6d"
+  },
+  "184": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0184.hdf5",
+    "size": 231997440,
+    "sha256": "537472dd009e42060e15df12aeba65a958b726f1246638774c1c56b251ecc7ce"
+  },
+  "567": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0567.hdf5",
+    "size": 231997440,
+    "sha256": "e1b32f0dacd80ca46a8713f9c2c14ffda2e332f875572fc4416a17f098a09f05"
+  },
+  "5": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0005.hdf5",
+    "size": 231997440,
+    "sha256": "dc25779c5a6962bb71251616ebc0a1723cf1250dcc1fb0a798a87232e528892b"
+  },
+  "120": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0120.hdf5",
+    "size": 231997440,
+    "sha256": "ffb99af18f9b6dc0d720246efd312593b8ceb51cb0b76f793040903bb3503281"
+  },
+  "595": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0595.hdf5",
+    "size": 231997440,
+    "sha256": "527e58235d6b935da471157de705759abaee8a9dee144fe997867c3d13d59946"
+  },
+  "327": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0327.hdf5",
+    "size": 231997440,
+    "sha256": "fbb5e1323dbe060f19ef12b004dd75b444fa93d88b41cc8becf3175a212feef0"
+  },
+  "669": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0669.hdf5",
+    "size": 231997440,
+    "sha256": "06af5e742e39918d4c16ab8b0e6ea1883c955472ad10e919b875f2b6ba7fd2a6"
+  },
+  "660": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0660.hdf5",
+    "size": 231997440,
+    "sha256": "c7b818708d9e5d8536c353c5e1bfa856d6333cae82cc2a58b9ab0351a7656d3e"
+  },
+  "302": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0302.hdf5",
+    "size": 231997440,
+    "sha256": "be14eb0628ac25fb9904aa4d89f631517065a08f1c8a1c8e314894fd9a26dbae"
+  },
+  "570": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0570.hdf5",
+    "size": 231997440,
+    "sha256": "0748523edbe30e97e1dc2afde322c92fd09d740326b4671b83c4ece7a7c77cf5"
+  },
+  "828": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0828.hdf5",
+    "size": 231997440,
+    "sha256": "2d89e5d39eb1819c90abb3b847955846984d449706835d2e13b0a1d7f5f5b20f"
+  },
+  "678": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0678.hdf5",
+    "size": 231997440,
+    "sha256": "ad227748ea48543813898c5a18e6607eacccaf48db3b066f8961d18c72fc6b8a"
+  },
+  "509": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0509.hdf5",
+    "size": 231997440,
+    "sha256": "62880715023a1eebad36f63ea630ca38ada071bdb16f3ecd84de6fdf19fb9fc0"
+  },
+  "769": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0769.hdf5",
+    "size": 231997440,
+    "sha256": "1e23fe55f032c52da5c592a75dcc43dff78fdf1802fa035572c59db60a60ae5e"
+  },
+  "500": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0500.hdf5",
+    "size": 231997440,
+    "sha256": "be62708521a7c1b4ab1cbabe6ec74ddc3ee00618b6c9f96b421fb7a234c23513"
+  },
+  "809": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0809.hdf5",
+    "size": 231997440,
+    "sha256": "717862eaa20771cf83965ade68641e34ae1db1671ba7b70a55248ada394a0761"
+  },
+  "713": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0713.hdf5",
+    "size": 231997440,
+    "sha256": "9a64ca246bffadf2291c9d9bbf2d08cc110751788e8844cdd521ac8f30f4dbe9"
+  },
+  "518": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0518.hdf5",
+    "size": 231997440,
+    "sha256": "173747ea4cf6728aa65cec13f755818ff3d58d1e86745502cebb48d089400e63"
+  },
+  "281": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0281.hdf5",
+    "size": 231997440,
+    "sha256": "64e4bc56273e5709fe0a55a86f94d9914df5772a793e6970bca193b5a96db8ee"
+  },
+  "823": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0823.hdf5",
+    "size": 231997440,
+    "sha256": "a24f547a3975b8789f348ff2ab8d87200b4189b62e4778d6019f61c728ddc4be"
+  },
+  "211": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0211.hdf5",
+    "size": 231997440,
+    "sha256": "5fb58361db9a364162c498be9c2046dfd51efd5a20fc34e2c552ee869681bebd"
+  },
+  "348": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0348.hdf5",
+    "size": 231997440,
+    "sha256": "c4dc106a843f63a6ec5f52707f0c47833f4a6b2650dd0340999a0a0b323ca624"
+  },
+  "515": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0515.hdf5",
+    "size": 231997440,
+    "sha256": "0a6bc20917eccde9f2f1472260e7cf2d7bbd78e7f9492b7c772e8935b22345d8"
+  },
+  "526": {
+    "split": "train",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0526.hdf5",
+    "size": 231997440,
+    "sha256": "24ff40c58bd946f364975c2bdaf2fd6909b3fbba7b0f2b178b9f3624f2dc162e"
+  },
+  "770": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0770.hdf5",
+    "size": 231997440,
+    "sha256": "54356daec2d8344b32c2656ca490e512f5344d6fe69c081f11f3812a899e69c6"
+  },
+  "116": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0116.hdf5",
+    "size": 231997440,
+    "sha256": "8f0d9876db861703ffe447ef0a063efbc92e2f8b442f8d6732579053b89196b0"
+  },
+  "155": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0155.hdf5",
+    "size": 231997440,
+    "sha256": "df3c1414782f05dd9c45725284c575a95acac61e148b14e837200079f6824919"
+  },
+  "535": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0535.hdf5",
+    "size": 231997440,
+    "sha256": "be70ffc726c49c4ff23c30bc821ef5671a14a513956f2dc2a51462453913a161"
+  },
+  "366": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0366.hdf5",
+    "size": 231997440,
+    "sha256": "79179d8ed6aaf398aac886b68f184b982ff090a1bf35bde806cf8c22949ccf96"
+  },
+  "387": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0387.hdf5",
+    "size": 231997440,
+    "sha256": "2b488ea361846fff00964835c1b2514999c4d63094e5dcbe2a1ad1da35e8c36a"
+  },
+  "299": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0299.hdf5",
+    "size": 231997440,
+    "sha256": "e935074e2bdea14dd33553270190f6e1b6d4c132290c658c9235b7b1563b078a"
+  },
+  "81": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0081.hdf5",
+    "size": 231997440,
+    "sha256": "825d090f18cc67d805daea1d38116964bf78ac141a35c6c9a226501e7db07f8f"
+  },
+  "12": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0012.hdf5",
+    "size": 231997440,
+    "sha256": "a896b6f32e3ed272ceef2dc1f789240c78b17c00fe8e0687bacac4419d0850e1"
+  },
+  "573": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0573.hdf5",
+    "size": 231997440,
+    "sha256": "1a32d5049801308bb723db7629ef9691b4c62db9642eb26c472efaae83803579"
+  },
+  "156": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0156.hdf5",
+    "size": 231997440,
+    "sha256": "e8d361951748ed86784492e377dd545296a0ce2a7a5be5f0fe83f8d5fc3a6bb0"
+  },
+  "614": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0614.hdf5",
+    "size": 231997440,
+    "sha256": "3462123de4bb14a3feb1d49173b73593c959ce756374ee87c55fc672c741a286"
+  },
+  "482": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0482.hdf5",
+    "size": 231997440,
+    "sha256": "20b694d8856077fe766c39343eb808a1797c11c6f60d6f3fc3888b18607e20f4"
+  },
+  "359": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0359.hdf5",
+    "size": 231997440,
+    "sha256": "7a02b1fa36407c2f8663d46eb6f4f994c982b1c2c807037025da2f83e79f0480"
+  },
+  "306": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0306.hdf5",
+    "size": 231997440,
+    "sha256": "f663a037c0b3d5d15535b24b2990ad967146e77c7a8d45d16db8466c20b8977f"
+  },
+  "157": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0157.hdf5",
+    "size": 231997440,
+    "sha256": "ab07d59cb4e6b7c8f53ddfe88bbd19faa00deaa9d42329b67ea3c6ccbc1e1b73"
+  },
+  "63": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0063.hdf5",
+    "size": 231997440,
+    "sha256": "913a26a69cdc24cf5f32384d43b2c889d54c2301cb935f25e6eec4df02059f4b"
+  },
+  "670": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0670.hdf5",
+    "size": 231997440,
+    "sha256": "9ac99e937852ecedfd7375a428c382c72fea080680833011e02766e0b2a964b8"
+  },
+  "126": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0126.hdf5",
+    "size": 231997440,
+    "sha256": "35d14d229e7c17e32072550a0106605a8631086e84eb9f592bd0363117b1503c"
+  },
+  "357": {
+    "split": "cal",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_train_0357.hdf5",
+    "size": 231997440,
+    "sha256": "9b85d601c5fff5e61655ae0f12fef8cc3f3dd42072724f8cb84040353b2b904e"
+  },
+  "882": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0052.hdf5",
+    "size": 231997440,
+    "sha256": "535ad37c80f50f8956a5857eafc0927ac131ce6bf7d9efa04c17516049e56927"
+  },
+  "871": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0041.hdf5",
+    "size": 231997440,
+    "sha256": "cfeab436db0312d97c1a7a9e27e06af075c6c32faba25f3e3f441fe0f03a648a"
+  },
+  "909": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0079.hdf5",
+    "size": 231997440,
+    "sha256": "0ee88f0359d2f0f5a14a7f262eb5ed0ae52fba40821790d146338d39020ba6ca"
+  },
+  "836": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0006.hdf5",
+    "size": 231997440,
+    "sha256": "586af76fcef2e286930a0eab84326134c9222a099a82a07b8322939920fd3420"
+  },
+  "875": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0045.hdf5",
+    "size": 231997440,
+    "sha256": "06c2c8513df14ecf5e76e292b2b44df124a9e7b87eb5efcb1e163f57e022a7bc"
+  },
+  "860": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0030.hdf5",
+    "size": 231997440,
+    "sha256": "9d3bee0bea56aeed3221dac26b8250b9ca5127e9ff6bedcd1c5be57ccdce1aad"
+  },
+  "854": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0024.hdf5",
+    "size": 231997440,
+    "sha256": "b8e53d7966200e76ca77f966ec56ac6fe7922c7591fa7a4c23c2999953274e11"
+  },
+  "906": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0076.hdf5",
+    "size": 231997440,
+    "sha256": "9405cc31d253420639ad4674ca111ad58d5ed5c9d895fe144d5d5f381cc1e410"
+  },
+  "894": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0064.hdf5",
+    "size": 231997440,
+    "sha256": "04a6edbd61b084436aacbf4ae45b5bb6c6ee7c72de87d7862dc676c073ef43cc"
+  },
+  "832": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0002.hdf5",
+    "size": 231997440,
+    "sha256": "fdef287c8c259e898c94c89f528b372887515fe586b96a2b2ac282c31b4c05b1"
+  },
+  "869": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0039.hdf5",
+    "size": 231997440,
+    "sha256": "4072a4296bf6d6d7079a78d01875028d8639109bd0776889c7774068b22047b4"
+  },
+  "883": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0053.hdf5",
+    "size": 231997440,
+    "sha256": "be4eda6a714e053b1acc9d6aa5a5122e45fa64a33a60b669927968f5ff2169c6"
+  },
+  "895": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0065.hdf5",
+    "size": 231997440,
+    "sha256": "6fcd0e30d2783247babd7aaae422dd25e7d797fd88af1383925760a58b89964a"
+  },
+  "917": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0087.hdf5",
+    "size": 231997440,
+    "sha256": "daf8b8d8fc7376a5274a532af40c7a0899fb3e988df9cb60e4cd9a30d0b96f37"
+  },
+  "889": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0059.hdf5",
+    "size": 231997440,
+    "sha256": "2af350c20c966abdf65bae51f0322af2edc997713729da4bddece1c4be9f616a"
+  },
+  "878": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0048.hdf5",
+    "size": 231997440,
+    "sha256": "7efaecf43cbdd9c5b6f158866c3e1026c674155b8fb478ca00ac79af12b2248d"
+  },
+  "845": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0015.hdf5",
+    "size": 231997440,
+    "sha256": "9440fe7807c6e625f8d7b86054a6d26b796d27e1767e11be0e89311804f708f1"
+  },
+  "866": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0036.hdf5",
+    "size": 231997440,
+    "sha256": "a70f655e0e697675eee4bd5f9ae3ea17bf83fd3a18e0dba9c4efbd57fc55b826"
+  },
+  "843": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0013.hdf5",
+    "size": 231997440,
+    "sha256": "345a0a0a85fad76c489262952e95e653249679575c2e05d5801612d42b7bdb77"
+  },
+  "898": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0068.hdf5",
+    "size": 231997440,
+    "sha256": "3365912d7eeab1d39365f41b7fdcf1c7bb7801da7192a4d0fe7ba63b2ce71948"
+  },
+  "918": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0088.hdf5",
+    "size": 231997440,
+    "sha256": "9497b2707bfa8530ffe643226ed521de372a023b31e28cf6a821a4f5eef72359"
+  },
+  "863": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0033.hdf5",
+    "size": 231997440,
+    "sha256": "fae7f1498af521a165e1c080699579b14fd799844ca33e3bcd3f5b3246b17bfc"
+  },
+  "870": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0040.hdf5",
+    "size": 231997440,
+    "sha256": "14ed9a24b87aa0499fb89585a9edd20cbae1f329c08083e4fae2e8c7f953cbc8"
+  },
+  "846": {
+    "split": "test",
+    "path": "nv-raw2insights-us/data/nv_r2i_us_validation_0016.hdf5",
+    "size": 231997440,
+    "sha256": "d80df20fe3f8cae33eaeca0ef6cc4f435186b47f6368d0671a7749e58b454b48"
+  }
+}
