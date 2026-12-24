@@ -1,0 +1,12 @@
+{
+  "max_relative_error": 8.381122222103216e-05,
+  "median_reciprocity": 0.08898429572582245,
+  "offsets_mm": [
+    -0.6,
+    -0.3,
+    0,
+    0.3,
+    0.6
+  ],
+  "unique": 40
+}

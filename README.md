@@ -8,6 +8,18 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [New PyTorch benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## What do all 180 transmit events reveal?
+
+On **12 previously unused NV-Raw2Insights-US simulations**, learned IQ filters achieved 10.48 m/s local error after removing map means. A spatially uniform prediction scored 10.64 m/s. The IQ model recovered less than half the reference RMS contrast. Removing off-diagonal entries improved our focused model, so this experiment does not establish a benefit from the extra phase information.
+
+![First new test case, focused matrix and reconstructed local contrasts](results/aperture/fields.png)
+
+A second experiment trained models across six transmit budgets. With all 180 emissions, nominal 90% flow intervals covered **75.4%** of pixels. At 12 emissions, choosing six additional firings from predicted uncertainty gave no clear local advantage over spread or random choices.
+
+[Matrix study, controls and reproducible commands](aperture/README.md) · [Calibration](results/aperture/generative.json) · [Active selection](results/aperture/active.json)
+
+The study below retains the earlier 80-training, 24-test protocol. The new study uses 16 for training, 12 for calibration and 12 for testing. Scores across the two studies use different cases.
+
 ## Can a single probe recover spatial variations in sound speed?
 
 On **24 held-out k-Wave simulations**, a small CNN reduced map RMSE by 23% relative to estimating one speed per phantom. Most of the gain came from estimating the average speed. After subtracting each map's mean, the error fell by only 6%. These are [NVIDIA NV-Raw2Insights-US simulations](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/nv-raw2insights-us). The Delft measurements below answer a separate question about transmission.
