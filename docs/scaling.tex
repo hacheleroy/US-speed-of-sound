@@ -1,0 +1,14 @@
+\clearpage\normalsize
+\section{What changes at 65,536 sign configurations?}
+We use a fixed $32\times32$ transmission grid with 256 rays. This larger grid supports 16 independent lateral signatures. At each dimension we enumerate all signs to obtain the exact posterior. The input $h=R^\top y$ preserves the information in the whitened travel times about the signs, with $R$ the normalized signature matrix.
+
+\paragraph{Separating discrete and continuous uncertainty.}
+A masked network predicts unrevealed signs in random order. Given the completed vector $s$, a constant velocity translates standard Gaussian noise to $z=2.5s+\epsilon$. This second step uses the known conditional law. We compare this hybrid with four conditional affine coupling layers (NVP), a continuous neural flow, a moment-matched Gaussian and a diffusion sampler guided by a mean-field approximation of the physical likelihood and prior.
+
+\resultplot{1.0}{scaling.png}{\textbf{Three tests of posterior quality.} Each point uses 128 held-out observations, 128 draws per observation and five repetitions. Shading gives 95\% observation bootstrap intervals. Compare kernel discrepancies within each dimension. Lower error is better in the first two panels. The dotted line gives the analytic gap probability.}
+
+At 16 contrasts, the Gaussian had the smallest joint kernel discrepancy yet placed 24.5\% of its samples in the marginal gap $|z_j|<1$. The hybrid gave 6.67\% and guided diffusion 7.13\%. The hybrid matches the exact 6.66\% by construction for \emph{any} predicted signs. Sign probability errors are therefore essential. At 16 contrasts they averaged 0.0389 for the hybrid and 0.0347 for guided diffusion. The continuous neural flow reached 0.1255 under the fixed training budget.
+
+\paragraph{Question for Maxence.}
+Can we retain accurate sign weights when the within-mode covariance also has to be learned? A correlated, sign-dependent covariance would remove the analytic shortcut.
+\resources{US-speed-of-sound}{scaling.py}{Scaling benchmark and exact reference}

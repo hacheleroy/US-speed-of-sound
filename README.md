@@ -6,6 +6,8 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 **Is it better to take more measurements from one side or add a second view?** In this simulation, two views at right angles reduced the average map error by **22.1%** at the same measurement count.
 
+[New PyTorch benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
+
 ## What a second view reveals
 
 Imagine two horizontal layers of equal thickness. Sound travels faster through the top one. Swapping the layers leaves the total travel time unchanged for any straight path from top to bottom. A pulse traveling sideways through just one layer can tell them apart.
@@ -99,6 +101,54 @@ python multimode.py
 ```
 
 [Source](multimode.py) · [Metrics and intervals](results/multimode/metrics.json) · [LaTeX section](docs/multimode.tex)
+</details>
+
+## How does sampling scale to 16 hidden contrasts?
+
+With 16 contrasts there are **65,536 possible sign patterns**. A Gaussian with exact moments scored best on the joint kernel metric but placed 24.5% of its marginal samples between modes. The true probability is 6.66%. The hybrid reaches it by construction, so we also check whether it learns the right probabilities for the signs.
+
+![Joint kernel discrepancy, sign errors and mass between modes across four dimensions](results/scaling/scaling.png)
+
+<details>
+<summary>Model structure, controls and reproducible CPU run</summary>
+
+This follow-up uses 256 rays on one 32 × 32 transmission grid at all four dimensions. Depth patterns integrate to zero. The measured lateral signatures form a matrix R with column norm 0.8 in noise units. We simulate the sufficient statistic directly with mean RᵀR s and covariance RᵀR. The prior favors equal neighboring signs with coupling 0.4. Every method sees the same held-out observations.
+
+```mermaid
+flowchart LR
+  A[Projected delays] --> B[Masked sign network]
+  B --> C[Reveal one sign]
+  C -->|Signs left| B
+  C -->|Complete| D[Conditional translation]
+  E[Gaussian noise] --> D
+  D --> F[Contrast samples]
+```
+
+The hybrid learns the masked discrete flow using binary cross entropy and independent uniform reveal times. Its continuous transport is exact conditional on the signs. The continuous flow regresses straight-line velocities with eight midpoint steps. Conditional RealNVP uses four affine couplings and explicit log density. The three learned models use 64-unit hidden layers and 480 updates of 256 examples per initialization. Guided diffusion uses 16 deterministic updates with four damped mean-field iterations per step for the sign posterior. It uses the known likelihood and prior. Model sizes and inference costs differ.
+
+| Method at 16 contrasts | Joint MMD² ↓ | Sign probability MAE ↓ | Gap mass | ms per 128 draws |
+|---|---:|---:|---:|---:|
+| Gaussian with exact moments | 0.00046 | 0.0358 | 24.45% | 0.02 |
+| Conditional RealNVP | 0.01346 | 0.0719 | 25.03% | 1.28 |
+| Continuous flow | 0.03180 | 0.1255 | 27.58% | 1.42 |
+| Hybrid | 0.00387 | 0.0389 | 6.67% | 2.62 |
+| Guided diffusion | 0.00415 | 0.0347 | 7.13% | 1.88 |
+
+We use 128 test observations per dimension and five seeds (103–107), with training data fixed across initializations. The Gaussian and guided controls vary only sampling noise. The first metric is an unbiased two-sample estimate against exact mixture draws with squared kernel bandwidth 6.25 times dimension. Compare within each dimension. Sign MAE measures the error in each probability of a positive contrast against its analytically integrated value. The gap is |z| < 1. Its probability is identical under both signs, regardless of the learned weights. Shading uses a 95% bootstrap over observations after averaging seeds.
+
+Timings are median batched sampling costs on one CPU thread. They exclude training, projection, enumeration and obtaining oracle moments. The full benchmark peaked at 579 MiB of process memory on Linux. See the JSON for individual seeds and RealNVP test negative log likelihood.
+
+Use Python 3.12 on Linux. From the repository root, run
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-cpu.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m unittest test_scaling
+python scaling.py
+```
+
+[CPU demo](demo.ipynb) · [Source](scaling.py) · [All metrics](results/scaling/metrics.json) · [Research note](docs/scaling.tex)
 </details>
 
 ## What can a single probe measure?
