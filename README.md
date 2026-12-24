@@ -2,7 +2,7 @@
 
 An ultrasound pulse travels faster through some materials than others. By measuring how long pulses take to cross an object along different paths, we can build a map of the local speed of sound.
 
-[Transmission](#what-a-second-view-reveals) · [Single-probe pulse-echo](#what-can-a-single-probe-measure) · [Pulse-echo research note (PDF, French)](reflection/Reflection.pdf)
+[Transmission](#what-a-second-view-reveals) · [Single-probe pulse-echo](#what-can-a-single-probe-measure)
 
 **Is it better to take more measurements from one side or add a second view?** In this simulation, two views at right angles reduced the average map error by **22.1%** at the same measurement count.
 
@@ -26,7 +26,7 @@ All entries are RMSE in m/s over the 32 × 32 reference grid. We used 5 complete
 
 **Where does the uncertainty estimate fail?** The flow's nominal 90% intervals covered 92.1% of all test pixels, yet only 36.0% on case 0048. The lower row deliberately shows this failure. All metrics retain it. A simple ensemble of training residuals also achieved a slightly better probability score than the flow.
 
-[Methods, figures and data credits](nvraw/README.md) · [Run one case with pretrained weights](nvraw/README.md#reproduce-the-first-held-out-case) · [All test metrics](results/nvraw/transfer.json) · [Research note](docs/nvraw.tex)
+[Methods, figures and data credits](nvraw/README.md) · [Run one case with pretrained weights](nvraw/README.md#reproduce-the-first-held-out-case) · [All test metrics](results/nvraw/transfer.json)
 
 ## What happens on a real agar phantom?
 
@@ -43,7 +43,7 @@ With 12 source views, **spreading them around the phantom reduced prediction err
 
 These are predictions of corrected **transmission** delays. Every view, including test views, uses peripheral rays for timing calibration. Absolute map error and pulse-echo performance remain open. The original simulations below provide known maps and exact multimodal references.
 
-[Reconstruction](delft.py) · [Per-source errors and sampler diagnostics](results/delft/metrics.json) · [Research note](docs/delft.tex)
+[Reconstruction](delft.py) · [Per-source errors and sampler diagnostics](results/delft/metrics.json)
 
 <details>
 <summary>Data, modelling assumptions and reproduction</summary>
@@ -120,7 +120,7 @@ python -m unittest test_conditional_flow
 python conditional_flow.py
 ```
 
-[Source](conditional_flow.py) · [Metrics and loss](results/conditional_flow/metrics.json) · [LaTeX section](docs/conditional_flow.tex)
+[Source](conditional_flow.py) · [Metrics and loss](results/conditional_flow/metrics.json)
 </details>
 
 ## What changes with several hidden contrasts?
@@ -150,7 +150,7 @@ python -m unittest test_multimode
 python multimode.py
 ```
 
-[Source](multimode.py) · [Metrics and intervals](results/multimode/metrics.json) · [LaTeX section](docs/multimode.tex)
+[Source](multimode.py) · [Metrics and intervals](results/multimode/metrics.json)
 </details>
 
 ## How does sampling scale to 16 hidden contrasts?
@@ -198,7 +198,7 @@ python -m unittest test_scaling
 python scaling.py
 ```
 
-[CPU demo](demo.ipynb) · [Source](scaling.py) · [All metrics](results/scaling/metrics.json) · [Research note](docs/scaling.tex)
+[CPU demo](demo.ipynb) · [Source](scaling.py) · [All metrics](results/scaling/metrics.json)
 </details>
 
 ## What can a single probe measure?
@@ -209,7 +209,7 @@ Across 256 simulated trials, fixing a reflector 0.1 mm away from its actual late
 
 The nonlinear experiment uses synthetic IQ spectra for one point in a homogeneous medium. A separate linearized map experiment assumes distinguishable echoes. Neither experiment has been validated on realistic RF data.
 
-[Run the pulse-echo experiments](reflection/README.md) · [Read the note (PDF, French)](reflection/Reflection.pdf) · [View the IQ results](reflection/results/iq.csv)
+[Run the pulse-echo experiments](reflection/README.md) · [View the IQ results](reflection/results/iq.csv)
 
 ## Try the transmission model
 
@@ -236,4 +236,4 @@ python figures.py
 
 </details>
 
-[Full results](results/metrics.csv) · [Reconstruction code](tomography.py) · [Research note (LaTeX)](docs/main.tex)
+[Full results](results/metrics.csv) · [Reconstruction code](tomography.py)

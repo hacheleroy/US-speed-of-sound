@@ -16,7 +16,6 @@ plt.rcParams.update({'font.size':9,'axes.spines.top':False,'axes.spines.right':F
         'xtick.color':gray,'ytick.color':gray,'axes.titleweight':'bold',
         'axes.titlesize':10,'pdf.fonttype':42})
 def finish(fig,name):
-    fig.savefig(OUT/(name+'.pdf'),bbox_inches='tight',pad_inches=.05)
     fig.savefig(OUT/(name+'.png'),dpi=200,bbox_inches='tight',pad_inches=.05)
     plt.close(fig)
 def principle():

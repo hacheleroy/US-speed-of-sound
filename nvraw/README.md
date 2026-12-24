@@ -1,6 +1,6 @@
 # From channel IQ to a distribution of speed maps
 
-This is a CPU study of simulated pulse-echo data. It evaluates a predicted field against the simulation parameters. The independent [Delft experiment](../docs/delft.tex) assesses transmission delays on an agar phantom. The [analytic benchmarks](../README.md) remain the tests of identifiability and exact posterior agreement.
+This is a CPU study of simulated pulse-echo data. It evaluates a predicted field against the simulation parameters. The independent [Delft experiment](../README.md#what-happens-on-a-real-agar-phantom) assesses transmission delays on an agar phantom. The [analytic benchmarks](../README.md) remain the tests of identifiability and exact posterior agreement.
 
 ## Reproduce the first held-out case
 
