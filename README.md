@@ -8,6 +8,36 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [New PyTorch benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## What happens on a real agar phantom?
+
+With 12 source views, **spreading them around the phantom reduced prediction error from 15.12 to 11.19 ns** relative to 12 adjacent views. We held out the same 612 central delays from nine views throughout. Predicting zero after calibration gives 14.10 ns RMSE.
+
+![Apparent speed change and posterior uncertainty from 36 views alongside held-out errors at different angles](results/delft/delft.png)
+
+| Training views | Phantom RMSE (ns) | 90% coverage | Simulated RMSE (ns) | Simulated coverage |
+|---|---:|---:|---:|---:|
+| 36 | 9.71 | 93.3% | 10.41 | 90.1% |
+| 12 spread | 11.19 | 92.2% | 11.86 | 90.2% |
+| 12 adjacent | 15.12 | 86.8% | 13.71 | 90.2% |
+| 6 spread | 13.56 | 93.8% | 16.66 | 90.0% |
+
+These are predictions of corrected **transmission** delays. Every view, including test views, uses peripheral rays for timing calibration. Absolute map error and pulse-echo performance remain open. The original simulations below provide known maps and exact multimodal references.
+
+[Reconstruction](delft.py) · [Per-source errors and sampler diagnostics](results/delft/metrics.json) · [Research note](docs/delft.tex)
+
+<details>
+<summary>Data, modelling assumptions and reproduction</summary>
+
+Data from the [TU Delft DBUS system](https://ipeusctdb1.ipe.kit.edu/~usct/challenge/?page_id=73), available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). Credit N. V. Ruiter, M. Zapf, T. Hopp and K. van Dongen, [USCT data challenge](https://doi.org/10.1117/12.2272593), Proc. SPIE 10139, 101391N (2017). Figures and metrics derive from the agar and water measurements.
+
+With the CPU environment below run `python delft.py ../delft-cache`. Allow roughly 670 MB of HTTP downloads and a few GB of working space. The script caches byte ranges, builds a sparse ZIP and verifies the selected records by CRC. Use a fresh cache if the source archive changes.
+
+Cross-correlation matches 100 opposing receivers per source to a single water scan by relative angle. We remove an affine trend using peripheral rays beyond 40 mm and fit central rays within 35 mm. Every fifth source is reserved for testing. A straight-ray model on a 3 mm grid assumes a Gaussian slowness field (SD 1.5 µs/m, length 4.5 mm) and 10 ns independent noise. Apparent speed is relative to 1,490 m/s.
+
+The table uses exact Gaussian predictions, including observation noise, and 32 matched simulations. With 36 views, 256 guided DDIM samples using an analytic conditional velocity yield 9.70 ns RMSE and 92.8% coverage. This check isolates sampling error. Transfer of a learned velocity field would require separate testing.
+
+</details>
+
 ## What a second view reveals
 
 Imagine two horizontal layers of equal thickness. Sound travels faster through the top one. Swapping the layers leaves the total travel time unchanged for any straight path from top to bottom. A pulse traveling sideways through just one layer can tell them apart.
