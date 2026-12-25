@@ -8,6 +8,40 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can we estimate reflectivity and sound speed together?
+
+In a synthetic straight-ray experiment, 24 complex echoes constrain six speed cells and 14 unknown complex reflector amplitudes. **Frequency diversity matters.** Across the wide aperture, replacing three repeats at 5 MHz with 4, 5 and 6 MHz reduced centred speed RMSE from 20.84 to 2.91 m/s when the model matched the simulator. The same three tones on a narrow aperture gave 5.86 m/s.
+
+![Joint retrieval of sound speed and reflectivity and prediction of unseen echoes](results/joint_echo/joint.png)
+
+The matched result is fragile. Moving each reflector by 60 µm in depth with random sign raised the wide-aperture error to 11.21 m/s. Perturbing cell speeds independently by up to 10 m/s caused an even larger failure.
+
+| Centred RMSE (m/s) | Discrete model | Phase uncertainty | Model average | Flat contrast |
+|---|---:|---:|---:|---:|
+| Matched | 2.91 | 14.73 | 3.73 | 22.21 |
+| Depth shift | 11.21 | 16.81 | 12.53 | 22.21 |
+| Off grid | 26.17 | 19.85 | 19.84 | 22.72 |
+| Both shifts | 26.58 | 20.93 | 21.06 | 22.72 |
+
+![Effect of phase uncertainty on speed and held-out IQ](results/joint_echo/phase.png)
+
+With off-grid speeds and known positions, model averaging reduced relative error on unseen echoes from 1.23 to 0.96. Local contrast remains hard to recover. These exploratory controls reuse the same 64 maps and four speckle draws per map. An independent continuous-speed test with uncertain positions is the next check.
+
+<details>
+<summary>Forward model and reproduction</summary>
+
+We enumerate all 729 maps with speeds of 1510, 1540 or 1570 m/s, integrate out Gaussian reflectivity and average conditional amplitude estimates and predictions over the resulting posterior. Eight monostatic sites span 5.5 or 22 mm. Six unseen bistatic pairs at 4.5 and 5.5 MHz test noiseless prediction. The phase control matches covariance moments under small independent Gaussian slowness perturbations. Model averaging starts with equal prior odds for the two likelihoods and updates them from the observed echoes. The simulator assumes straight paths and nominal reflector sites. The measured-data benchmarks below address separate questions.
+
+```bash
+python -m pip install numpy scipy matplotlib
+python -m unittest test_joint_echo
+OPENBLAS_NUM_THREADS=1 python joint_echo.py
+```
+
+[Joint inference](joint_echo.py) · [Metrics, map IDs and additional depth controls](results/joint_echo/metrics.json)
+
+</details>
+
 ## Does a wider reflection matrix help?
 
 A wider band restored more **contrast**, but misplaced some of it. On the same 12 test simulations with 30 fixed transmitters and 180 receivers, 17 offsets had higher local error than the diagonal in 11 cases. The pooled difference was +0.97 m/s (paired 95% bootstrap interval +0.47 to +1.44). These small-sample results concern this network and firing mask.
