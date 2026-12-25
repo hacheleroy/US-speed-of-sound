@@ -317,3 +317,7 @@ python figures.py
 </details>
 
 [Full results](results/metrics.csv) · [Reconstruction code](tomography.py)
+
+## Code licence
+
+The original project code is available under the [MIT License](LICENSE). Third-party software, datasets and derived data retain their respective licences and attribution requirements.
