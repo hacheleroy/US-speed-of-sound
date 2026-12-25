@@ -6,7 +6,41 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 **Is it better to take more measurements from one side or add a second view?** In this simulation, two views at right angles reduced the average map error by **22.1%** at the same measurement count.
 
-[New PyTorch benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
+[Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
+
+## Does a wider reflection matrix help?
+
+A wider band restored more **contrast**, but misplaced some of it. On the same 12 test simulations with 30 fixed transmitters and 180 receivers, 17 offsets had higher local error than the diagonal in 11 cases. The pooled difference was +0.97 m/s (paired 95% bootstrap interval +0.47 to +1.44). These small-sample results concern this network and firing mask.
+
+| Focused input | Centred RMSE (m/s) | Predicted RMS contrast (m/s) |
+|---|---:|---:|
+| Flat map | 10.64 | 0.00 |
+| Diagonal | **10.55** | 3.33 |
+| 5 offsets | 10.69 | 4.20 |
+| 17 offsets | 11.53 | 5.87 |
+
+![Reference and prediction, per-phantom errors, and a separate reflector control](results/band/band.png)
+
+In a separate single-depth simulation, changing only reflectivity lowered median correlation with the original 17-offset matrix to 0.13. Increasing sound speed by 20 m/s at fixed reflectivity gave 0.77. This motivates testing invariance to speckle with paired training data. The wider band is still a subset of the focused matrix.
+
+<details>
+<summary>Paired protocol, reflector control and reproduction</summary>
+
+This reuses 16 training and 12 test phantoms from the [180-shot study](aperture/README.md). These are previously inspected NV-Raw2Insights-US k-Wave simulations. We read only the same three groups of ten transmitters (zero-based 35–44, 85–94 and 135–144) with all 180 receivers in each arm. The 17 common-midpoint offsets run from −2.4 to +2.4 mm in steps of 0.3 mm. The 5-offset subset stops at ±0.6 mm. Each pixel supplies log amplitude, real and imaginary normalised coherence, and its magnitude. Zeroing channels keeps the same 68-input architecture and parameter count. All models average three seeds after 40 epochs. Compare centred RMSE pooled over maps and paired bootstrap intervals over 12 phantoms. The flat map has zero contrast. The first map in manifest test order is displayed.
+
+The last panel is a separate narrowband calculation with 65 point reflectors at 28 mm depth, two independent complex Gaussian reflectivity patterns and two uniform sound speeds (1540 and 1560 m/s). We focus at 1540 m/s and vary one or both factors in 64 paired trials. Absolute normalized inner products ignore global gain and phase. This tests the sensitivity of the data representation. It does not isolate reflectivity in the NVIDIA dataset or establish joint inversion.
+
+Use Python 3.12 and g++ with OpenMP. Start with a **new** cache directory for partial files. Keep the older full files separate. The loader uses the pinned [Open-H-RF manifest](aperture/manifest.json) and checks ranges, HDF5 chunks, geometry and frequencies. Full-file hashes do not apply to these partial reads. Attribution and terms for [NVIDIA, CC BY 4.0](aperture/README.md#reproduce) are unchanged.
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-nvraw.txt
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python -m aperture.band ../band-cache
+python -m unittest test_band
+```
+
+[Code](aperture/band.py) · [Per-map errors and paired comparisons](results/band/metrics.json)
+</details>
 
 ## What do all 180 transmit events reveal?
 
