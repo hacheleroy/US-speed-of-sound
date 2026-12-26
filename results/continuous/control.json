@@ -1,0 +1,18 @@
+{
+  "cases": 128,
+  "fixed": {
+    "amplitude_rmse": 1.7940672205958301,
+    "refinement_rms": 3.907386514379673e-09,
+    "slope_rmse_ns": 19.179096688615346
+  },
+  "slope": {
+    "amplitude_rmse": 1.2400997546978643,
+    "refinement_rms": 4.619852503874838e-05,
+    "slope_rmse_ns": 12.283332812908013
+  },
+  "paired_delta_95": [
+    -0.7466931846523178,
+    -0.353560786199149
+  ],
+  "improved_count": 87
+}

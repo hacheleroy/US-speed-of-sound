@@ -8,6 +8,45 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does a continuous posterior resolve timing uncertainty?
+
+A simulated delay can mimic a speed change. We integrate over the complex reflectivity of 14 scatterers and allow continuous speed contrasts. Two experiments separate uncertainty in a single amplitude from uncertainty in an entire map.
+
+**Known contrast pattern.** We generated 128 independent scenes with a random contrast amplitude and an unknown linear delay across the array. Integrating over the delay slope reduced amplitude RMSE from **1.79 to 1.24 m/s**. The paired 95% bootstrap interval for the change was [−0.75, −0.35] m/s. This easier problem supplies a numerical reference.
+
+![Estimation residuals for a known pattern, with and without a delay variable](results/continuous/control.png)
+
+**Six free speed cells.** We then sampled 20 new maps and repeated each acquisition with and without timing errors. Flat contrast gives 18.38 m/s. Errors below use the mean of two independently seeded particle runs for each continuous model.
+
+| Truth | Three-level grid | Continuous, fixed timing | Continuous, unknown timing | Replica RMS, unknown timing |
+|---|---:|---:|---:|---:|
+| Aligned | 26.29 | 17.61 | 17.56 | 15.07 |
+| Delay errors | 25.76 | 15.61 | 17.66 | 13.39 |
+
+![Speed, reflector amplitudes and unseen echo errors](results/continuous/continuous.png)
+
+The first three columns report centred speed RMSE in m/s. Replica RMS measures disagreement between the two posterior mean maps. The replicas still differ substantially at 1,024 particles each. With delay errors the paired 95% bootstrap interval for the change in contrast RMSE spans −0.27 to +4.42 m/s. Nominal 90% intervals under the unknown timing model cover only 72.5% of the 120 cell values. Relative reflectivity error is 1.04 and relative error on unseen echoes is 0.89. This experiment does not establish a general benefit for local mapping.
+
+<details>
+<summary>Generative model and numerical checks</summary>
+
+The same 24 complex measurements and 12 unseen echoes as below use independent Gaussian speed priors centred at 1540 m/s with SD 22 m/s. We add an offset and a slope to the two-way travel time at the aperture midpoint, each with independent 20 ns SD after normalizing the half-aperture to one. The quadrature control varies only the slope and the amplitude of a known six-cell pattern. It integrates over ±4 standard deviations with a grid refinement check.
+
+For free maps, sequential Monte Carlo tempers the marginal likelihood, resamples at a target effective fraction of 0.65 and uses three prior-preserving Metropolis proposals per stage. We average conditional complex reflectivity means and unseen echo predictions over the resulting particles. The 384-particle pilot uses the same scenes. The simulator retains straight paths and known reflector positions. All results in this section are synthetic.
+
+```bash
+python -m pip install numpy scipy matplotlib
+export OPENBLAS_NUM_THREADS=1
+python -m unittest test_continuous_echo
+python contrast_control.py
+python continuous_echo.py --pilot
+python continuous_echo.py
+```
+
+[Quadrature](contrast_control.py) · [Particle inference](continuous_echo.py) · [Known shape](results/continuous/control.json) · [384 particles](results/continuous/pilot.json) · [1,024 particles](results/continuous/metrics.json)
+
+</details>
+
 ## Can we estimate reflectivity and sound speed together?
 
 In a synthetic straight-ray experiment, 24 complex echoes constrain six speed cells and 14 unknown complex reflector amplitudes. **Frequency diversity matters.** Across the wide aperture, replacing three repeats at 5 MHz with 4, 5 and 6 MHz reduced centred speed RMSE from 20.84 to 2.91 m/s when the model matched the simulator. The same three tones on a narrow aperture gave 5.86 m/s.
