@@ -1,0 +1,114 @@
+{
+  "Inclusions": {
+    "flat": 17.230327493951194,
+    "cases": 96,
+    "models": {
+      "Prescribed": {
+        "representation": 14.50700324871358,
+        "reconstruction": 23.050037201560176,
+        "replica": 9.612355366545284,
+        "median_min_ess": 41.48027617141025,
+        "difference_to_flat_95": [
+          3.933723030561794,
+          7.603247161790487
+        ]
+      },
+      "PCA 2": {
+        "representation": 9.800713764233342,
+        "reconstruction": 15.083861689842369,
+        "replica": 10.805399739636046,
+        "median_min_ess": 20.36218168101672,
+        "difference_to_flat_95": [
+          -4.102770146717188,
+          -0.2771141116236356
+        ]
+      },
+      "AE 2": {
+        "representation": 8.980901893800254,
+        "reconstruction": 17.812293878990534,
+        "replica": 11.624709402482203,
+        "median_min_ess": 19.48198339636066,
+        "difference_to_flat_95": [
+          -1.827496606269035,
+          2.911913867585748
+        ]
+      },
+      "PCA 4": {
+        "representation": 1.8056365836179402,
+        "reconstruction": 10.192908427867193,
+        "replica": 7.785936345942439,
+        "median_min_ess": 2.728162384843351,
+        "difference_to_flat_95": [
+          -9.590314592399087,
+          -4.613354236780426
+        ]
+      },
+      "Full": {
+        "representation": 0.0,
+        "reconstruction": 10.100911396948913,
+        "replica": 7.383269168698794,
+        "median_min_ess": 2.5792833596339064,
+        "difference_to_flat_95": [
+          -9.784893301969332,
+          -4.7113235292081495
+        ]
+      }
+    }
+  },
+  "Interfaces": {
+    "flat": 18.966818383118405,
+    "cases": 96,
+    "models": {
+      "Prescribed": {
+        "representation": 10.48425553704221,
+        "reconstruction": 18.97315094796453,
+        "replica": 10.667405042951557,
+        "median_min_ess": 150.99927210790023,
+        "difference_to_flat_95": [
+          -2.1829677465936808,
+          1.965600694606448
+        ]
+      },
+      "PCA 2": {
+        "representation": 16.219850268817407,
+        "reconstruction": 22.023017687024645,
+        "replica": 6.168745147910617,
+        "median_min_ess": 48.50254975283419,
+        "difference_to_flat_95": [
+          1.4128552499769853,
+          4.928929315704684
+        ]
+      },
+      "AE 2": {
+        "representation": 13.034604898225384,
+        "reconstruction": 20.252519373891246,
+        "replica": 7.214754975145556,
+        "median_min_ess": 54.76274837963113,
+        "difference_to_flat_95": [
+          -0.44589260569688927,
+          3.0724206377454424
+        ]
+      },
+      "PCA 4": {
+        "representation": 3.966198872960534,
+        "reconstruction": 16.627427417965254,
+        "replica": 8.156317990045956,
+        "median_min_ess": 5.245215409153441,
+        "difference_to_flat_95": [
+          -4.388470431607239,
+          -0.4880737688299683
+        ]
+      },
+      "Full": {
+        "representation": 0.0,
+        "reconstruction": 15.637689546097333,
+        "replica": 10.139575198668961,
+        "median_min_ess": 3.700472520317204,
+        "difference_to_flat_95": [
+          -5.460398924539812,
+          -1.3332584988032108
+        ]
+      }
+    }
+  }
+}

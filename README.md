@@ -8,6 +8,37 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a learned basis recover unfamiliar shapes?
+
+**Four principal components came close to the uncompressed model on new inclusions.** A two-dimensional autoencoder compressed the maps more accurately than two principal components, yet produced larger errors when reconstructing those inclusions from echoes.
+
+![Compression and reconstruction errors on two families of unseen maps](results/continuous/compression.png)
+
+| Representation | New inclusions | Unseen tilted interfaces |
+|---|---:|---:|
+| Flat map | 17.23 | 18.97 |
+| Two prescribed patterns | 23.05 | 18.97 |
+| Two principal components | 15.08 | 22.02 |
+| Two-dimensional autoencoder | 17.81 | 20.25 |
+| Four principal components | 10.19 | 16.63 |
+| Uncompressed prior | 10.10 | 15.64 |
+
+Values are map RMSE in m/s on 96 simulations per column. We trained on 8,192 mean-centered six-cell maps with two smooth inclusions. The test maps were generated independently and never projected onto the fitted basis before simulating the echoes. Tilted interfaces were absent from training and the prior.
+
+The blue bars use the true map as input and measure compression alone. The green bars use 24 complex pulse-echo measurements. We marginalize 14 unknown complex reflector amplitudes analytically and sample the delay slope from −20, 0 and +20 ns. All models use the same two independent banks of 32,768 prior draws. We average their posterior means.
+
+**Numerical limitation.** On inclusions, the four-component model improved on the flat map by 7.04 m/s (paired 95% bootstrap interval for the change [−9.59, −4.61]). Its independent estimates differed by 7.79 m/s RMS. The median of the smaller effective sample count per case was just 2.73. This comparison cannot resolve a 0.09 m/s difference between four components and the full prior. These are synthetic data and a coarse six-cell model.
+
+[Scores and stability checks](results/continuous/compression.json) · [Code](learned_contrast.py)
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install numpy scipy matplotlib
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_learned_contrast
+python learned_contrast.py
+```
+
 ## How much shape information do we need?
 
 **A second spatial pattern reduced map error from 29.41 to 5.23 m/s in a controlled simulation.** We generated 48 new maps from a lateral pattern and a layer contrast. The one-pattern model cannot represent the layers. The two-pattern model knows both shapes and estimates their continuous amplitudes. An arbitrary six-cell map remains a harder problem.
