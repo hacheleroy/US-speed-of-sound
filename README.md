@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## How much shape information do we need?
+
+**A second spatial pattern reduced map error from 29.41 to 5.23 m/s in a controlled simulation.** We generated 48 new maps from a lateral pattern and a layer contrast. The one-pattern model cannot represent the layers. The two-pattern model knows both shapes and estimates their continuous amplitudes. An arbitrary six-cell map remains a harder problem.
+
+![Two-mode map error and estimated amplitudes with posterior standard deviations](results/continuous/modes.png)
+
+| Model fitted to the same 48 acquisitions | Map RMSE (m/s) |
+|---|---:|
+| Flat speed of 1540 m/s | 30.79 |
+| Lateral pattern only, inferred delay | 29.41 |
+| Both patterns, zero delay assumed | 5.25 |
+| Both patterns, true delay supplied | 6.45 |
+| Both patterns, delay marginalized | 5.23 |
+
+The timing difference between marginalizing the delay and assuming zero is inconclusive. The paired 95% bootstrap interval for the RMSE change is [−0.55, +0.26] m/s. Even the oracle timing estimate has larger empirical error here. A few large mistakes can dominate RMSE in this small sample. The delay classification accuracy was 60.4%.
+
+Each scene contains 14 unknown complex reflectors and 24 complex measurements. We integrate reflectivity analytically under a Gaussian prior. Both contrast amplitudes have independent zero-mean Gaussian priors with a standard deviation of 22 m/s. For this reference calculation, the linear timing error takes three equally likely slope coefficients (−20, 0, +20 ns). Refining the amplitude grid from 161 to 321 points per axis changed the posterior mean map by 0.14 m/s RMS. A numerical reference for two prescribed shapes does not validate reconstruction of arbitrary local heterogeneity.
+
+[Full results](results/continuous/modes.json) · [Forward model](continuous_echo.py) · [Quadrature](two_modes.py)
+
+```bash
+python -m pip install numpy scipy matplotlib
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_two_modes
+python two_modes.py
+```
+
 ## Does a continuous posterior resolve timing uncertainty?
 
 A simulated delay can mimic a speed change. We integrate over the complex reflectivity of 14 scatterers and allow continuous speed contrasts. Two experiments separate uncertainty in a single amplitude from uncertainty in an entire map.
