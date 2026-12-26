@@ -8,6 +8,36 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does training on reconstruction error reveal more useful modes?
+
+**Two modes trained through simulated echoes reduced error on unfamiliar interfaces by 0.28 m/s relative to map PCA. Four modes removed that advantage.** Independent posterior runs differed by several m/s. The simpler map PCA remains a competitive baseline.
+
+![Map RMSE after projecting the same estimated maps onto PCA and inverse-loss modes](results/continuous/risk.png)
+
+| Output representation | New inclusions | Unseen tilted interfaces |
+|---|---:|---:|
+| Uncorrected posterior mean | 10.10 | 15.64 |
+| Unrestricted linear decoder | 10.20 | 15.75 |
+| PCA, two modes | 12.57 | 18.97 |
+| Inverse loss, two modes | 12.52 | 18.69 |
+| PCA, four modes | 10.24 | 15.79 |
+| Inverse loss, four modes | 10.23 | 15.83 |
+
+**Learning.** We generated 1,536 new six-cell training scenes with smooth inclusions. The pulse-echo operator simulates 24 complex measurements with uncertain delay and reflectivity. A Bayesian inversion integrates 14 complex reflector amplitudes and averages estimates from two independent banks of 32,768 candidates. Given posterior estimates X and true contrasts V, we fit a linear decoder W by least squares. The leading right singular vectors of XW minimize squared reconstruction error at a fixed output rank. The control projects the same decoded estimates onto principal components of V. Both use the same training maps.
+
+**Evaluation.** We reused the previous 96 inclusion and 96 interface cases and their candidate banks. All values are RMSE in m/s. At rank two the paired 95% bootstrap intervals for the change from PCA were [−0.29, +0.19] on inclusions and [−0.39, −0.19] on interfaces. The intervals condition on the candidate banks. The inversion still runs in full before output compression.
+
+**Restricting the prior instead.** A separate control projects each prior map onto the fitted modes before propagating echoes. With four modes, map PCA gave 9.81 and 16.83 m/s, versus 10.01 and 17.26 for the inverse-loss basis. Both paired intervals crossed zero. An output basis optimized for a given estimator need not be a good prior. The results are synthetic and use straight rays.
+
+[Decoder, basis and scores](results/continuous/risk.json) · [Restricted prior](results/continuous/restricted.json) · [Code](inverse_basis.py)
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_inverse_basis
+python inverse_basis.py
+python basis_control.py
+```
+
 ## Can a learned basis recover unfamiliar shapes?
 
 **Four principal components came close to the uncompressed model on new inclusions.** A two-dimensional autoencoder compressed the maps more accurately than two principal components, yet produced larger errors when reconstructing those inclusions from echoes.
