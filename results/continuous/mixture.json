@@ -1,0 +1,130 @@
+{
+  "per_family": 96,
+  "draws_per_replica": 32768,
+  "replicas": 2,
+  "scores": {
+    "Inclusions": {
+      "Smooth": {
+        "rmse": 10.100911396948913,
+        "replica": 7.383269168698794,
+        "median_ess": 3.4844561645886367
+      },
+      "Planar": {
+        "rmse": 19.445805867344117,
+        "replica": 15.350935814703638,
+        "median_ess": 5.333372299255194
+      },
+      "Mixture": {
+        "rmse": 11.942015552342978,
+        "replica": 8.942569390673931,
+        "median_ess": 2.9743323106513158,
+        "mean_planar_mass": 0.2408658731172224,
+        "planar_disagreement": 0.12507155406442375
+      },
+      "Half smooth": {
+        "rmse": 11.01085418972507,
+        "replica": 8.534657754783781,
+        "median_ess": 2.50632445598919
+      },
+      "Double mixture": {
+        "rmse": 11.241709429796645,
+        "replica": 9.31314029826312,
+        "median_ess": 3.852249938958307
+      },
+      "paired_mixture_minus_smooth_95": [
+        0.8128657763478736,
+        2.828372022080067
+      ],
+      "Mixture minus Half smooth 95": [
+        0.09387720373730636,
+        2.1549270058879135
+      ],
+      "Double mixture minus Smooth 95": [
+        0.1130324004872518,
+        2.3060107604514215
+      ]
+    },
+    "Tilted interfaces": {
+      "Smooth": {
+        "rmse": 15.637689546097333,
+        "replica": 10.139575198668961,
+        "median_ess": 5.89858250956712
+      },
+      "Planar": {
+        "rmse": 8.394685863207101,
+        "replica": 6.05178006285945,
+        "median_ess": 9.92768303341768
+      },
+      "Mixture": {
+        "rmse": 10.821691695184763,
+        "replica": 7.4336548270270075,
+        "median_ess": 7.126058381386689,
+        "mean_planar_mass": 0.7855934363503626,
+        "planar_disagreement": 0.10928043669036917
+      },
+      "Half smooth": {
+        "rmse": 16.60666795343359,
+        "replica": 11.137306557964985,
+        "median_ess": 4.494862111313013
+      },
+      "Double mixture": {
+        "rmse": 8.502368932840353,
+        "replica": 6.683596939485913,
+        "median_ess": 12.195352470334022
+      },
+      "paired_mixture_minus_smooth_95": [
+        -7.6742935979907925,
+        -2.1582392550090996
+      ],
+      "Mixture minus Half smooth 95": [
+        -8.32535475601832,
+        -3.6046087798880166
+      ],
+      "Double mixture minus Smooth 95": [
+        -9.974727087880188,
+        -4.550964841792012
+      ]
+    },
+    "Curved interfaces": {
+      "Smooth": {
+        "rmse": 16.206605736326026,
+        "replica": 10.894582935775798,
+        "median_ess": 6.695594965666366
+      },
+      "Planar": {
+        "rmse": 18.62272324865707,
+        "replica": 15.31118541428338,
+        "median_ess": 13.68123045032696
+      },
+      "Mixture": {
+        "rmse": 16.524121964137713,
+        "replica": 12.040944177327473,
+        "median_ess": 6.790491490960768,
+        "mean_planar_mass": 0.4307374489334395,
+        "planar_disagreement": 0.14753725138067963
+      },
+      "Half smooth": {
+        "rmse": 16.60973123159535,
+        "replica": 11.977370820012016,
+        "median_ess": 4.681324465758362
+      },
+      "Double mixture": {
+        "rmse": 15.625637228633654,
+        "replica": 11.962427301342748,
+        "median_ess": 10.30959090234741
+      },
+      "paired_mixture_minus_smooth_95": [
+        -0.6911129119686191,
+        1.3202264433379052
+      ],
+      "Mixture minus Half smooth 95": [
+        -1.1851776765137225,
+        0.9701398082008313
+      ],
+      "Double mixture minus Smooth 95": [
+        -1.4671051171784872,
+        0.16627844608632722
+      ]
+    }
+  }
+}

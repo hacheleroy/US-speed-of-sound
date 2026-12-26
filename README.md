@@ -8,6 +8,32 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## How much does the assumed shape matter?
+
+**Giving the model a choice between smooth inclusions and planar boundaries reduced error by 31% on tilted interfaces.** The same change made inclusions harder to recover and gave no clear gain on curved boundaries. The result depends on which shapes the prior can express.
+
+![Map error, repeatability and posterior weight on planar boundaries](results/continuous/mixture.png)
+
+| Simulated family | Smooth only | Planar only | Equal mixture | Paired 95% interval for mixture minus smooth |
+|---|---:|---:|---:|---:|
+| Two inclusions | 10.10 | 19.45 | 11.94 | +0.81 to +2.83 |
+| Tilted interfaces | 15.64 | 8.39 | 10.82 | −7.67 to −2.16 |
+| Curved interfaces | 16.21 | 18.62 | 16.52 | −0.69 to +1.32 |
+
+Map RMSE and differences are in m/s. The first two rows reuse all 192 cases from the reconstruction-loss experiment. A further 96 parabolic boundaries test a family absent from both priors. The planar component samples orientation, offset, transition width and signed amplitude. For every scene we integrate over Gaussian reflectivity and sample the six-cell contrast and delay class. Each column uses two independent banks of 32,768 candidates each. We average their posterior means and bootstrap scenes in pairs with the banks held fixed.
+
+The mixture starts with equal numbers from the two families. Mean posterior mass on planar boundaries is 0.24, 0.79 and 0.43 across rows. The median effective sample sizes are only 3.0, 7.1 and 6.8 per bank. These probabilities are sensitive to Monte Carlo error.
+
+**Budget control.** Keeping the full smooth bank and adding 32,768 planar candidates raises the computational budget twofold. Error on inclusions still rises from 10.10 to 11.24 m/s, while error on tilted interfaces falls to 8.50 m/s. Reducing the count of smooth draws explains only part of the tradeoff. These are simulated pulse-echo data with straight propagation paths.
+
+[Prior and comparison](mixture_prior.py) · [Scores including both budget controls](results/continuous/mixture.json)
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_mixture_prior
+python mixture_prior.py
+```
+
 ## Does sequential tempering recover more plausible maps?
 
 **More reproducible peak locations did not translate into more accurate maps.** On 32 simulated scenes, the prior bank still had the lowest observed reconstruction error. The wider particle run agreed more often on the region with the largest absolute contrast, yet missed tilted interfaces more severely.
