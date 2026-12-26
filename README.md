@@ -8,6 +8,34 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does sequential tempering recover more plausible maps?
+
+**More reproducible peak locations did not translate into more accurate maps.** On 32 simulated scenes, the prior bank still had the lowest observed reconstruction error. The wider particle run agreed more often on the region with the largest absolute contrast, yet missed tilted interfaces more severely.
+
+![Reconstruction error, disagreement between independent estimates and delay probabilities](results/continuous/allocation.png)
+
+| Method | Map RMSE (m/s) | Replica RMS (m/s) | Peak TV | Delay TV | Peak Brier |
+|---|---:|---:|---:|---:|---:|
+| Prior bank | 11.58 | 10.42 | 0.319 | 0.471 | 0.728 |
+| 512 particles | 13.56 | 14.15 | 0.300 | 0.225 | 0.764 |
+| 4,096 particles | 14.59 | 10.27 | 0.187 | 0.280 | 0.801 |
+
+We average two independently estimated posterior means for map RMSE. Replica RMS measures how far those two estimates differ. Total variation (TV) compares their probability vectors for the peak cell or the delay class. The peak Brier score uses the true peak location. All columns favor lower values. Agreement on these summaries cannot establish that all modes have been explored.
+
+We repeat the first 16 inclusions and 16 tilted interfaces from the earlier seed-81 experiment. The six-cell prior always assumes two smooth inclusions. We integrate out Gaussian reflectivity and infer the map and delay class from 24 simulated complex measurements. Each method uses 32,768 likelihood evaluations per scene per replica. Prior banks are reused across scenes, so wall times differ.
+
+- The 512-particle run uses 21 quadratic temperature steps with systematic resampling and three prior-preserving proposals per step. A median of 25 original ancestors survive. The paired scene bootstrap 95% interval for its change in RMSE versus the bank spans −1.07 to +5.37 m/s.
+- The exploratory 4,096-particle run uses seven steps and one proposal per step. A median of 52 ancestors survive. On interfaces the two estimates differ by just 6.27 m/s RMS while reconstruction error reaches 18.20 m/s.
+
+[Sampler and diagnostics](tempered_maps.py) · [Paired results](results/continuous/tempered.json) · [Allocation control](results/continuous/wide.json) · [Peak-location figure](results/continuous/tempered.png)
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_tempered_maps
+python tempered_maps.py
+python wide_tempering.py
+```
+
 ## Does training on reconstruction error reveal more useful modes?
 
 **Two modes trained through simulated echoes reduced error on unfamiliar interfaces by 0.28 m/s relative to map PCA. Four modes removed that advantage.** Independent posterior runs differed by several m/s. The simpler map PCA remains a competitive baseline.
