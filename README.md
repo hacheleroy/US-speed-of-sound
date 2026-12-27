@@ -8,6 +8,34 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can missing RF traces identify sound speed?
+
+**Fitting travel times to withheld receivers hits a search boundary in seven of eight UNC-liver simulations.** The inferred speeds increase layer error. A learned interpolation filter predicts some signal in experimental data without estimating speed.
+
+![Held-out RF errors, sensitivity to angular assumptions and layer errors](results/continuous/masked.png)
+
+| Mean test NMSE ↓ | No shift | Delay at 1540 | Fitted delay | Learned filter |
+|---|---:|---:|---:|---:|
+| UNC-liver, 8 simulations | 1.230 | 1.210 | 1.207 | 0.994 |
+| Stanford-murine, 3 phantoms | 1.027 | 1.114 | 1.097 | 0.870 |
+| Waterloo-muscle, 3 calves | 1.008 | 1.252 | 1.243 | 0.788 |
+
+**Receiver split.** In each block of eight elements, channels 0, 1, 4 and 5 provide input, 2 and 3 select parameters, and 6 and 7 score predictions. For synthetic aperture scans we restrict transmitters to input indices to avoid using reciprocal test pairs. We use five nearby transmissions or five near-normal plane waves, the 24 previous tiles and the 2–10 MHz band for Waterloo. NMSE divides squared error by measured energy per tile, then averages over tiles and files. Predicting zero gives 1.
+
+**Models.** We interpolate the four nearest input traces with cubic time shifts at 57 speeds from 1380 to 1660 m/s. All trial speeds predict the same real RF samples in windows of about 2.4 µs. Ridge regression on the same four traces uses lags up to about 0.25 µs, with separate filters for the two positions within a gap. A second physical model conditions a diffuse plane-wave field on observed channels in the frequency domain, using a common time window per transmit, 49 directions and a 10% noise floor. It selects the angular half-width and speed using the inner receivers. Window placement differs between the two physical models.
+
+**Why the inversion fails.** On UNC the plane-wave model chooses ±30° and 1600–1660 m/s. Assuming ±15° instead gives 1380 m/s in all eight files. With the delay model, the stored reference paths themselves give test NMSE 1.216. The sum of standardized negative inner errors, weighted by 0.5, updates the prior bank from the native RF benchmark. Layer RMSE is 90.39 m/s for 1540, 166.97 for fitted scalar delay and 117.21 for delay plus flow. Centered error barely changes (41.76 to 41.75). These exploratory prediction scores are unsuitable as a calibrated likelihood for local speed. The earlier coherence estimate remains a stronger scalar baseline.
+
+[Prediction](channel_math.py) · [Acquisition split](channel_sweep.py) · [Scores and speed curves](results/continuous/masked.json)
+
+Prepare the same RF cache as below with `python native_data.py`, then run
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python channel_sweep.py
+python channel_report.py
+```
+
 ## Can native RF recover local speed differences?
 
 **On eight UNC-liver simulations, a single fitted speed reduces layer RMSE from 90.39 to 50.87 m/s.** A spatial flow prior reaches 51.72 m/s. Removing each map's mean leaves nearly the same error. These measurements support average-speed correction. They provide little evidence for reliable recovery of local variations.
