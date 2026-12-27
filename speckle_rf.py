@@ -31,7 +31,7 @@ def crop(raw, fs, fc, delay):
     return f[ii], Y.reshape(-1, 3).T
 
 
-def run(key):
+def run(key, evaluate=None, suffix="speckle"):
     curved = key in UNC
     with h5py.File(DIR / (key + ".h5") if curved else Cache(key)) as f:
         t = f["tracks/track_2" if key.startswith("S") else "tracks/track_0"]
@@ -78,6 +78,22 @@ def run(key):
                 )
                 freq, y = crop(raw[ir[:, None], it], fs, fc, delay)
                 y *= np.exp(2j * np.pi * freq[:, None] * np.tile(bias, len(ir)))
+                if evaluate is not None:
+                    entries, sim = evaluate(
+                        tx[it],
+                        rx[ir],
+                        center,
+                        normal,
+                        depth,
+                        freq,
+                        angles,
+                        y,
+                        90120 + len(rows) if key == UNC[0] else None,
+                    )
+                    if sim is not None:
+                        sims.append(sim)
+                    rows.append(entries)
+                    continue
                 entries = []
                 for width in (0.06, 0.24):
                     A = operator(
@@ -121,7 +137,10 @@ def run(key):
                 else (1460.0 if key == "SATS" else np.nan)
             )
         )
-        np.savez(DIR / (key + "speckle.npz"), **out, ref=ref, sims=np.array(sims))
+        np.savez(DIR / (key + suffix + ".npz"), **out, ref=ref, sims=np.array(sims))
+        if evaluate is not None:
+            print(key, out["nmse"].mean(0), flush=True)
+            return
         print(
             key,
             GRID[out["loglik"].sum(0).argmax(1)],

@@ -8,6 +8,36 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## What if nearby scatterers and propagation errors are correlated?
+
+**On 768 new simulations with a random receive delay field, speed RMSE falls from 43.07 to 27.28 m/s when both effects enter the likelihood.** Modeling delay alone reaches 30.41 m/s. Reflectivity correlation alone increases the error. The earlier matched simulation below used a different data generator.
+
+![Speed errors in simulation and UNC, with prediction errors on held-out RF channels](results/continuous/correlated.png)
+
+| Model | Simulated RMSE | Centered UNC RMSE | UNC NMSE | Stanford NMSE | Waterloo NMSE |
+|---|---:|---:|---:|---:|---:|
+| Independent | 43.07 | 79.23 | 1.372 | 1.626 | 1.229 |
+| Correlation only | 48.84 | 85.73 | 1.409 | 1.469 | 1.315 |
+| Delay only | 30.41 | 69.68 | 1.369 | 1.448 | 1.154 |
+| Both | 27.28 | 71.35 | 1.664 | 1.526 | 1.370 |
+| Both, wide | 57.96 | 60.37 | 1.198 | 1.225 | 1.206 |
+| Mixture | 28.50 | 54.21 | 1.231 | 1.388 | 1.175 |
+
+**Physical assumptions.** For the 41 scatterers in a tile, C is either identity or a Gaussian spatial covariance with a 0.15 mm correlation length. We use a receive delay field with 45 ns standard deviation and Gaussian correlation R over 1.5 mm. These are exploratory scales. At frequency f we multiply each entry of A C Aᴴ by exp[−(2πf × 45 ns)²(1 − R)] and add 0.25 I. This Gaussian approximation matches second moments. The synthetic echoes apply an explicit random delay shared across transmits and frequencies, whereas inference scores bins independently. The grid, noise floor and integration over signal scale follow the previous likelihood.
+
+**Sensitivity.** The first four rows assume half-width 6% of nominal depth. Wide uses both effects at 24%. The mixture assigns equal prior mass to the eight combinations of width, correlation and delay. No test receiver or reference map sets these weights. Speed errors are in m/s. Removing each file's mean isolates spatial contrast in effective path speeds. The mixture reduces centered UNC error from 79.23 to 54.21 m/s, still well above 18.15 for a constant map. A single pooled speed gives 45.83 m/s absolute RMSE, versus 35.64 for the earlier wide independent model.
+
+**Held-out receivers.** We retain 24 tiles per file across eight UNC-liver simulations, three Stanford-murine phantom scans and three Waterloo-muscle calf scans. NMSE of one corresponds to a zero prediction. The mixture improves on the narrow independent model in every group. Every group mean still exceeds one, including for the best individual setting. Calibration of propagation and scatterer statistics remains necessary before spatial inversion.
+
+[Covariance and inference](correlated.py) · [Per-file results and mixture probabilities](results/continuous/correlated.json)
+
+With the native RF cache below, run
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python correlated.py
+```
+
 ## Can we separate sound speed from unknown reflectivity?
 
 **In 768 matched simulations, integrating out reflectivity and signal power increases speed RMSE from 2.88 to 3.25 m/s. Assuming a fourfold wider scattering region raises it to 27.90 m/s.** On native RF, every tested group has higher mean prediction error than simply predicting zero.
