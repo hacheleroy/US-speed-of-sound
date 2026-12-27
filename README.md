@@ -8,6 +8,49 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## What changes when the map grows from six to 24 cells?
+
+**The finer grid helps on familiar shapes. On abdominal wall patterns, a depth profile explains most of the observed gain.** This experiment uses reference speed maps from 24 Open-H-RF UNC-liver simulations. We synthesize new pulse echoes from their pooled contrasts. The original Fullwave RF data and absolute background speed are outside this test.
+
+![First UNC-derived pattern, its three estimates, pooled RMSE and replica disagreement](results/continuous/fine.png)
+
+| Map RMSE in m/s ↓ | Uniform | Direct IS, 24 | SMC, 6 | SMC, 24 |
+|---|---:|---:|---:|---:|
+| 12 synthetic shapes | 21.42 | 16.08 | 23.12 | 17.84 |
+| 12 UNC patterns | 44.15 | 44.12 | 48.34 | 46.72 |
+
+We fit a 23-dimensional flow by flow matching on 32,768 synthetic inclusions and boundaries. The coarse control projects draws onto six block averages. Both use the same 24 complex echoes, a random delay slope and a complex Gaussian reflectivity integrated out of the likelihood. Direct importance sampling (IS) and sequential Monte Carlo (SMC) each spend 3,200 likelihood evaluations per run. SMC uses 128 particles, twelve quadratic temperature steps, systematic resampling and two Gaussian-reversible moves per step in latent space. Scores use the average of two separately seeded estimates. The 24-cell SMC minus six-cell SMC paired map bootstrap interval is [−8.55, −1.13] m/s on shapes and [−8.50, +4.05] on UNC.
+
+**Sampling remains fragile.** On shapes, replica disagreement falls from 16.84 m/s with IS to 11.62 with fine SMC. On UNC it rises from 21.68 to 28.84. Median IS effective sample size is only 1.36 on UNC, while fine SMC retains a median of 4.5 distinct initial ancestors. Resampling alone does not resolve this instability.
+
+### Do echoes add information beyond depth?
+
+![Mean depth contrast and matched versus shifted echoes in twelve further files](results/continuous/depth.png)
+
+After inspecting the first twelve UNC maps, we use their mean by depth and their residual RMS to recenter and rescale the flow. We test on twelve different files. The uniform estimate gives 38.03 m/s and the profile alone gives **28.03 m/s**. Applying a one-file cyclic shift to the posterior estimates breaks the echo–map pairing while keeping the same predictions.
+
+| Additional UNC patterns | Correct echoes | Shifted echoes |
+|---|---:|---:|
+| Original flow, SMC | 37.92 | 36.26 |
+| Profile + flow, IS | 26.53 | 27.96 |
+| Profile + flow, SMC | 29.02 | 30.58 |
+
+For profile + IS, the 95% paired bootstrap interval for the RMSE change relative to the profile alone spans −4.11 to +0.77 m/s. One cyclic shift is a diagnostic. Neither it nor the twelve-file comparison establishes reliable localization of individual heterogeneities. Files may share anatomical structure.
+
+**Data.** [Zhuang et al. (2026)](https://doi.org/10.1109/TUSON.2025.3638314), [UNC / NC State / Stanford Fullwave abdominal wall](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/unc-liver), derived from the National Library of Medicine Visible Human Project, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Following the [Open-H-RF inventory](https://arxiv.org/abs/2610.13616), we use the first 320 depth samples and central 120 beams of each sector map, average 80 × 20 blocks, remove the mean and transfer the 4 × 6 pattern onto a Cartesian straight-ray phantom around 1540 m/s. This changes the geometry. Only derived figures, diagnostics and code are included.
+
+[File IDs and range reader](unc_maps.py) · [Sampling results](results/continuous/fine.json) · [Depth control](results/continuous/depth.json)
+
+Use the previous experiment's Python environment with h5py and hdf5plugin. Keep the local cache and intermediate arrays out of version control.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python unc_maps.py
+python fine_smc.py
+python fine_report.py
+python depth_control.py
+```
+
 ## How does a learned prior interact with the echo likelihood?
 
 **A learned flow recovered tilted interfaces better than a Gaussian with the same training moments.** The explicit shape mixture still had the lowest observed error for those interfaces. Halving the log-likelihood weight helped the flow on unfamiliar curved boundaries but hurt it on tilted ones in the first fit.
