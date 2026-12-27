@@ -8,6 +8,35 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## How does a learned prior interact with the echo likelihood?
+
+**A learned flow recovered tilted interfaces better than a Gaussian with the same training moments.** The explicit shape mixture still had the lowest observed error for those interfaces. Halving the log-likelihood weight helped the flow on unfamiliar curved boundaries but hurt it on tilted ones in the first fit.
+
+![Map RMSE against likelihood exponent on three simulated families](results/continuous/map_flow.png)
+
+| Map RMSE (m/s) | Gaussian | Explicit mixture | Flow | Flow, half weight |
+|---|---:|---:|---:|---:|
+| Inclusions | 12.09 | 11.94 | 12.58 | 12.24 |
+| Tilted interfaces | 16.54 | 10.82 | 12.25 | 13.34 |
+| Curved interfaces | 16.39 | 16.52 | 17.34 | 16.49 |
+
+**Learning.** We train a velocity field by flow matching on 32,768 independent simulated maps, half smooth inclusions and half planar boundaries. A Helmert basis represents the six mean-centered contrasts with five coordinates. A three-hidden-layer network transports Gaussian draws with 32 midpoint steps. The curved family is excluded from training.
+
+**Inversion.** We reuse 96 scenes per family from the shape experiment. Each prior has two banks of 32,768 maps each with matched delay classes. For the 24 complex measurements, we integrate out Gaussian reflectivity and weight candidates by likelihood raised to a power. Zero ignores the echoes, one uses the specified likelihood and intermediate powers change the target distribution. We compare the average of two estimated posterior means against truth.
+
+**Uncertainty.** With full weight, all three paired 95% scene bootstrap intervals for flow minus explicit mixture include zero. Median effective sample sizes for the flow are only 3.2, 5.9 and 6.6. Changing the training seed while keeping latent draws and scenes fixed gives tilted-interface RMSE between 11.74 and 14.54 m/s across three fits. All three fits improve on curved boundaries at half weight. This sensitivity study cannot identify a universal likelihood weight. The benchmark uses simulated straight-ray propagation.
+
+[Training and inversion](map_flow.py) · [Primary results](results/continuous/map_flow.json) · [Seed 422](results/continuous/prior422.json) · [Seed 423](results/continuous/prior423.json)
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_map_flow
+python map_flow.py
+for seed in 422 423; do
+  python prior_seeds.py "$seed" > "results/continuous/prior$seed.json"
+done
+```
+
 ## How much does the assumed shape matter?
 
 **Giving the model a choice between smooth inclusions and planar boundaries reduced error by 31% on tilted interfaces.** The same change made inclusions harder to recover and gave no clear gain on curved boundaries. The result depends on which shapes the prior can express.
