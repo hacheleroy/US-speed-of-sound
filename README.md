@@ -8,6 +8,53 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can native RF recover local speed differences?
+
+**On eight UNC-liver simulations, a single fitted speed reduces layer RMSE from 90.39 to 50.87 m/s.** A spatial flow prior reaches 51.72 m/s. Removing each map's mean leaves nearly the same error. These measurements support average-speed correction. They provide little evidence for reliable recovery of local variations.
+
+![UNC 1001 layer estimates, errors across eight simulations and global speed estimates in phantoms and calves](results/continuous/native.png)
+
+| Fixed-depth RF focusing | Path RMSE | Layer RMSE | Layer RMSE after centering |
+|---|---:|---:|---:|
+| Fixed 1540 m/s | 103.55 | 90.39 | 41.76 |
+| Fitted scalar | 52.99 | 50.87 | 41.76 |
+| Flow, weight 0.5 | 55.12 | 51.72 | 41.47 |
+| Flow, weight 1 | 57.68 | 53.87 | 41.42 |
+
+**Native geometry.** We read the original Fullwave transmit–receive RF matrices. We use distinct transmit origins and receive coordinates, acquisition timing and a curved sector of radius 49.57 mm. For each of 24 tiles, we focus a local subaperture, using alternate local transmit elements and both interleaved receiver halves. Each trial speed from 1380 to 1660 m/s in 5 m/s steps gives a normalized receive coherence. We average the two receive scores. Both halves share transmit data.
+
+**Reference.** For six angular columns and depths 12, 20, 28 and 36 mm, we compute radial harmonic means from the stored map and difference cumulative travel times to recover effective layer speeds. The first map row extends from 5 mm back to the surface by assumption. Omitting the first layer gives 42.43 m/s for the fitted scalar and 42.54 for the flow at weight 0.5. Files may share anatomy.
+
+**Inference.** The same synthetic shape flow as below provides 32,768 contrasts. We add a uniform background speed, reject paths outside the grid and weight candidates by the exponential of the sum of standardized tile scores times the stated weight. The scalar uses the same offsets at weight 0.5. This coherence objective is a surrogate without a calibrated RF likelihood. In an exploratory variant that moves focus with trial speed to follow nominal echo time, layer errors are 45.03 for the scalar and 45.81 m/s for the flow. The physical locations can shift in this variant.
+
+### Cross-check on measured RF
+
+We also maximize mean focus coherence for a single global speed on frame zero of three Stanford phantom files and three Waterloo calf recordings. These tests do not supply local reference maps.
+
+| Acquisition | Raw | Bandpass | Time variant | Comparator (m/s) |
+|---|---:|---:|---:|---:|
+| Stanford ATS 549 | 1425 | — | 1420 | 1460, published value for this model |
+| Stanford phantom 4 | 1500 | — | 1515 | Unverified |
+| Stanford phantom 5 | 1525 | — | 1530 | Unverified |
+| Waterloo W10 | 1415 | 1500 | 1420 | 1568.38 |
+| Waterloo W13 | 1380 | 1545 | 1405 | 1582.52 |
+| Waterloo W15 | 1380 | 1520 | 1660 | 1577.44 |
+
+Stanford uses the synthetic aperture track without an added tissue layer. Waterloo uses five near-normal plane waves and the stored through-transmission values for comparison. Strong low-frequency content prompted a 2–10 MHz bandpass control on the calf RF. The time variant includes this filter on Waterloo. Several estimates hit the search limits. Even the filtered fixed-depth estimates have a mean absolute error of 54.45 m/s, versus 36.11 for a constant 1540. Pulse echo and through transmission sample different paths.
+
+Data from [Open-H-RF](https://arxiv.org/abs/2610.13616), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [UNC-liver](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/unc-liver) by Zhuang et al. uses National Library of Medicine Visible Human anatomy. [Stanford-murine](https://doi.org/10.25452/figshare.plus.28291988) by Ali et al. and [the layered-media study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9127706/) supply the phantom context. [Waterloo-muscle](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/waterloo-muscle) by Xiao et al., LITMUS, supplies calf RF and scalar measurements. We provide derived scores and maps. All raw data remain in a local cache.
+
+[Acquisitions](native_data.py) · [Focusing](native_focus.py) · [Numerical results](results/continuous/native.json)
+
+Install the CPU dependencies and h5py with hdf5plugin. Run from the repository root.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python native_data.py
+python native_focus.py
+python native_report.py
+```
+
 ## What changes when the map grows from six to 24 cells?
 
 **The finer grid helps on familiar shapes. On abdominal wall patterns, a depth profile explains most of the observed gain.** This experiment uses reference speed maps from 24 Open-H-RF UNC-liver simulations. We synthesize new pulse echoes from their pooled contrasts. The original Fullwave RF data and absolute background speed are outside this test.
