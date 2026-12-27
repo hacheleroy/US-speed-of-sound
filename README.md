@@ -8,6 +8,35 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a timing correction explain the RF residuals?
+
+**A single delay does not consistently improve prediction.** A signed amplitude nearly matches the joint timing fit on the Stanford phantoms. A lateral delay ramp helps on average in Waterloo muscle but loses its calibration gain on Stanford. The surviving signal is weak.
+
+![Calibration and test errors, plus the effect of adding a delay in each file](results/continuous/residual_screen.png)
+
+| Held-out spectral NMSE | UNC simulations | Stanford phantoms | Waterloo muscle |
+|---|---:|---:|---:|
+| Wide correlated model | 1.1982 | 1.2247 | 1.2058 |
+| Amplitude only | 0.9998 | 1.0001 | 0.9935 |
+| Delay only | 1.2104 | 1.0781 | 1.2405 |
+| Amplitude and delay | 1.0015 | 0.9885 | 0.9971 |
+| Add lateral delay ramp | 1.0008 | 1.0488 | 0.9884 |
+| Signed amplitude only | 0.9997 | 0.9897 | 0.9935 |
+
+**Split.** For each of 336 tiles in 14 files, predict the complex spectra from eight receivers, using the previous wide correlated model with delay uncertainty. We added four separate calibration receivers per tile. The four original test receivers remain untouched during fitting. An automatic check reproduces their original NMSE before calibration. We fit one correction per file across 24 tiles. Each tile gets equal weight after normalization by observed energy. These are within-file tests on disjoint channels.
+
+**Residual model.** Multiply the prediction by a real gain times exp(−2πif(τ + bx)). Gain ranges from zero to two, delay from −120 to 120 ns in 5 ns steps, slope from −80 to 80 ns in 10 ns steps. The lateral coordinate is relative to the tile center in units of 0.47 times depth. A follow-up signed gain control allows values down to −2 at zero delay. A zero prediction scores one.
+
+**Interpretation.** Raw predicted power relative to observed power averages 0.214, 0.146 and 0.296, while the corresponding normalized real cross terms are 0.008, −0.040 and 0.045 before doubling. Much of the apparent improvement comes from attenuating weakly aligned forecasts. Stanford S4 and S5 fit −80 and +90 ns, close to half a cycle at 5.94 MHz. A polarity ambiguity limits the interpretation of these delays. The ramp reduces calibration NMSE to 0.9617 on Stanford but increases test error above one. These diagnostics do not validate a spatial speed map.
+
+[Residual analysis](residual_screen.py) · [Per-file parameters and tile errors](results/continuous/residual_screen.json)
+
+After running the correlated benchmark below, use the same native RF cache and run
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python residual_screen.py
+```
+
 ## What if nearby scatterers and propagation errors are correlated?
 
 **On 768 new simulations with a random receive delay field, speed RMSE falls from 43.07 to 27.28 m/s when both effects enter the likelihood.** Modeling delay alone reaches 30.41 m/s. Reflectivity correlation alone increases the error. The earlier matched simulation below used a different data generator.

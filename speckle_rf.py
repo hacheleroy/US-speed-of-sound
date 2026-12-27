@@ -31,7 +31,7 @@ def crop(raw, fs, fc, delay):
     return f[ii], Y.reshape(-1, 3).T
 
 
-def run(key, evaluate=None, suffix="speckle"):
+def run(key, evaluate=None, suffix="speckle", *, validation=False):
     curved = key in UNC
     with h5py.File(DIR / (key + ".h5") if curved else Cache(key)) as f:
         t = f["tracks/track_2" if key.startswith("S") else "tracks/track_0"]
@@ -41,7 +41,7 @@ def run(key, evaluate=None, suffix="speckle"):
         tx = s["transmit_origins"][:, [0, 2]].astype(float)
         initial = s["initial_times"][:].astype(float)
         raw = t["data/raw_data"][0, :, :, :, 0].astype("f").transpose(2, 0, 1)
-        support, _, test = masks(len(rx))
+        support, inner, test = masks(len(rx))
         rows = []
         sims = []
         for depth in DEPTH:
@@ -57,6 +57,8 @@ def run(key, evaluate=None, suffix="speckle"):
                     select(support, rx, center, depth, 8),
                     select(test, rx, center, depth, 4),
                 ]
+                if validation:
+                    ir = np.r_[ir, select(inner, rx, center, depth, 4)]
                 angles = None
                 if key.startswith("W"):
                     ang = s["polar_angles"][:].astype(float)
