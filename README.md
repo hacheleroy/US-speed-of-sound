@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can we separate sound speed from unknown reflectivity?
+
+**In 768 matched simulations, integrating out reflectivity and signal power increases speed RMSE from 2.88 to 3.25 m/s. Assuming a fourfold wider scattering region raises it to 27.90 m/s.** On native RF, every tested group has higher mean prediction error than simply predicting zero.
+
+![Simulation error, UNC path-speed errors and unseen receiver prediction on three RF datasets](results/continuous/speckle.png)
+
+| Mean complex spectral NMSE ↓ | Narrow | Wide |
+|---|---:|---:|
+| Matched simulation with narrow scatterers | 0.292 | 0.788 |
+| UNC-liver, 8 Fullwave simulations | 1.372 | 1.499 |
+| Stanford-murine, 3 phantoms | 1.626 | 1.404 |
+| Waterloo-muscle, 3 calves | 1.229 | 1.365 |
+
+**Model.** At each of 24 tiles, four transmissions and eight observed receivers constrain 41 lateral scatterers. Four other receivers test predictions. The scattering half-width is 6% or 24% of nominal depth. For each of three Fourier bins in a fixed time window, complex Gaussian reflectivities are shared across channels. Integrating them gives covariance K = AAᴴ + 0.25 I up to scale, where A uses single-scattering phase delays. Integrating the scale with an inverse-scale prior gives a score of −log det K − n log(yᴴ K⁻¹ y / n). We sum over bins and weight 29 speeds uniformly from 1380 to 1660 m/s. A lone channel carries no phase information here. The informative part is cross-channel coherence.
+
+**What transfers?** The matched controls use 32 continuous speeds per UNC 1001 geometry. On native UNC, we compare against effective path speeds. After removing each file's mean, local RMSE reaches 79.23 and 69.86 m/s versus 18.15 for a constant map. Pooling one speed per file yields absolute RMSE of 101.19 and 35.64 m/s. This sensitivity to width and the failed receiver predictions preclude a claim of local recovery. The spectral NMSE above and the time-domain errors below use different targets.
+
+[Likelihood](speckle_model.py) · [RF windows](speckle_rf.py) · [Per-file estimates](results/continuous/speckle.json)
+
+Prepare the native RF cache as below, then run
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python speckle_rf.py
+python speckle_report.py
+```
+
 ## Can missing RF traces identify sound speed?
 
 **Fitting travel times to withheld receivers hits a search boundary in seven of eight UNC-liver simulations.** The inferred speeds increase layer error. A learned interpolation filter predicts some signal in experimental data without estimating speed.
