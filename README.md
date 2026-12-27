@@ -8,6 +8,36 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can frequency and aperture separate three sources of error?
+
+**Changing reflectivity across frequency can mimic an aberration.** With zero imposed delay, the fitted RMS delay averages 2.18 ns for shared scatterers and 26.32 ns for independent reflectivities across bands. Adding delays worsens held-out predictions in all 14 native RF files.
+
+![Training and test spectral errors, with per-file changes from fitting a receive delay](results/continuous/cross_band.png)
+
+| NMSE on two unseen transmissions | Matched simulation | UNC-liver | Stanford phantoms | Waterloo muscle |
+|---|---:|---:|---:|---:|
+| Independent reflectivity per band | 0.2204 | 1.5577 | 1.5609 | 1.5844 |
+| Shared reflectivity | 0.3024 | 1.1790 | 1.1779 | 1.2329 |
+| Shared plus response | 0.2020 | 1.3009 | 1.3471 | 1.2778 |
+| Response and relative delays | 0.0249 | 1.4857 | 1.4873 | 1.5004 |
+| Response and frequency-flat phases | 0.0298 | 1.4849 | 1.4876 | 1.4788 |
+
+**Forward model.** At a fixed 1540 m/s, each tile has nine complex reflectivities across a lateral half-width of 6% of depth. We predict three frequency bins across eight receivers. A common complex response per file multiplies the scattered field in each band. Each receiver has a tile-specific relative delay that applies to every transmission. We alternate ridge inversion (penalty 0.12), response fitting and damped phase updates for 16 iterations. A frequency-flat receiver phase is a control.
+
+**Identifiability.** A global complex scale can move between response and reflectivity. A common delay can be absorbed into the spectral phase. We set the middle-bin response to one and center delays in each tile. These conventions fix the scale and time origin but cannot recover absolute instrument calibration.
+
+**Held-out test.** In each of 336 tiles we fit two transmissions and predict two others. Synthetic aperture uses disjoint transmit and receive index pools to prevent reciprocal leakage. Waterloo uses alternating angles within the four nearest to zero. Normalization uses only training echoes. Each file contributes 24 equally weighted tiles. The native set contains eight UNC simulations, three Stanford phantoms and three Waterloo calf scans. The earlier receiver holdout remains a separate benchmark.
+
+**Controls.** On matched simulations using the 14 native geometries and an 18 ns RMS screen, the mean file-level delay RMSE is 2.66 ns. Mean relative errors are 0.79% for the response and 17.51% for reflectivity. In the zero-delay control with independent reflectivities, imposing a shared map and fitting delays gives test NMSE 0.637 versus 0.039 with independent maps. The 36–58 ns fitted in the native groups cannot be attributed uniquely to propagation. All native group means exceed the zero prediction error of one. No local speed reconstruction is claimed.
+
+[Model and controls](cross_band.py) · [Per-file errors and fitted responses](results/continuous/cross_band.json)
+
+After preparing the native RF files as below, run
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python cross_band.py
+```
+
 ## Can a timing correction explain the RF residuals?
 
 **A single delay does not consistently improve prediction.** A signed amplitude nearly matches the joint timing fit on the Stanford phantoms. A lateral delay ramp helps on average in Waterloo muscle but loses its calibration gain on Stanford. The surviving signal is weak.

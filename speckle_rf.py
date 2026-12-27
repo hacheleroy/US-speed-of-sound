@@ -31,7 +31,9 @@ def crop(raw, fs, fc, delay):
     return f[ii], Y.reshape(-1, 3).T
 
 
-def run(key, evaluate=None, suffix="speckle", *, validation=False):
+def run(key, evaluate=None, suffix="speckle", *, validation=False, hold_tx=False):
+    if hold_tx and (validation or evaluate is None):
+        raise ValueError("Transmission split requires its own evaluator")
     curved = key in UNC
     with h5py.File(DIR / (key + ".h5") if curved else Cache(key)) as f:
         t = f["tracks/track_2" if key.startswith("S") else "tracks/track_0"]
@@ -57,12 +59,18 @@ def run(key, evaluate=None, suffix="speckle", *, validation=False):
                     select(support, rx, center, depth, 8),
                     select(test, rx, center, depth, 4),
                 ]
+                if hold_tx:
+                    # Receive on support only. Disjoint Tx index pools prevent
+                    # reciprocal train/test matches for synthetic aperture.
+                    ir = ir[:8]
                 if validation:
                     ir = np.r_[ir, select(inner, rx, center, depth, 4)]
                 angles = None
                 if key.startswith("W"):
                     ang = s["polar_angles"][:].astype(float)
                     it = np.argsort(abs(ang))[:4]
+                    if hold_tx:
+                        it = it[np.argsort(ang[it])][[0, 2, 1, 3]]
                     angles = ang[it]
                     bias = (
                         -initial[it]
@@ -73,6 +81,12 @@ def run(key, evaluate=None, suffix="speckle", *, validation=False):
                     ) / 1540
                 else:
                     it = select(support, tx, center, depth, 4)
+                    if hold_tx:
+                        it = np.r_[
+                            select(inner, tx, center, depth, 2),
+                            select(test, tx, center, depth, 2),
+                        ]
+                        assert not np.intersect1d(ir, it).size
                     bias = -initial[it]
                     send = np.linalg.norm(tx[it] - point, axis=1) / 1540
                 delay = (
@@ -141,7 +155,9 @@ def run(key, evaluate=None, suffix="speckle", *, validation=False):
         )
         np.savez(DIR / (key + suffix + ".npz"), **out, ref=ref, sims=np.array(sims))
         if evaluate is not None:
-            print(key, out["nmse"].mean(0), flush=True)
+            print(
+                key, out["nmse"].mean(0) if "nmse" in out else "extracted", flush=True
+            )
             return
         print(
             key,
