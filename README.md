@@ -8,6 +8,34 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Do phase differences between receivers constrain sound speed?
+
+**Wider receiver spacing increases model Fisher information at all 12 dataset–depth combinations. The fitted phase distributions lose to a uniform forecast on held-out emissions.** These conditional information values would overstate what we can infer from the recordings.
+
+![Information, held-out phase likelihood and imposed speed shifts across three datasets](results/continuous/phase_information.png)
+
+| Receiver path | Mean Fisher information (s/m)² | Log gain at 1540 m/s | Log gain after speed fit | Shift RMSE (m/s) |
+|---|---:|---:|---:|---:|
+| Adjacent | 0.00228 | −0.00804 | −0.00784 | 64.7 |
+| Wide | 0.00648 | −0.01250 | −0.00960 | 77.6 |
+
+Each dataset and depth has equal weight. Gains are nats per phase difference relative to a uniform density. Shift RMSE uses the square root of the average squared error over both signs, files within dataset, depths and datasets.
+
+**Likelihood.** On the same 336 regions from 14 UNC, Stanford and Waterloo files, remove propagation at fixed central echo time. Discard amplitudes and take seven oriented phase differences along a spanning path through eight receivers. Use either indices 0–7 in order or 0,4,1,5,2,6,3,7. This removes common transmit phase and avoids redundant loops. Model each difference with a von Mises density. Estimate circular means and concentrations per depth, frequency and edge using the first two transmissions in other files from that dataset, shrinking the resultant with 24 uniform pseudo-observations.
+
+**Information.** For phase derivative g with respect to speed, concentration κ and modified Bessel functions I, the independent-edge contribution at 1540 m/s is κ I₁(κ) g² / I₀(κ). Sum over six lateral regions, three bands, two emissions and seven edges. This assumes fixed fitted parameters and independence across measurements. Projecting out a linear delay slope in each region retains an average 92.6% of the information. With arbitrary receiver delays per region, the speed derivative lies entirely in their span and the efficient information vanishes. The tests verify this degeneracy and the circular score variance.
+
+**Prediction.** Fit 1380–1660 m/s in 5 m/s steps on the first two transmissions of the held-out file. Score the remaining two. All 24 dataset–depth–path averages are negative at nominal and selected speeds. A post hoc model sharing circular parameters across bands and edges brings the selected mean gain to −0.000034 nats with 12/24 positive averages. It is close to uniform. Matched ±40 m/s phase injections probe relative sensitivity only. At 28 mm on Waterloo the adjacent and wide paths give shift errors of 3.5 and 118.5 m/s despite higher nominal information for the wide path. We do not use these likelihoods for absolute inversion.
+
+[Code](phase_information.py) · [Tests](test_phase_information.py) · [Profiles, information and pooled controls](results/continuous/phase_information.json)
+
+Reuse the field tiles and local spectrum file list below.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python phase_information.py
+python -m unittest test_phase_information
+```
+
 ## Does shallow angular memory identify sound speed?
 
 **The most predictive component at 12 mm is insensitive to an imposed speed shift.** Combining receivers restores some sensitivity, but the native estimates disagree with independent bulk measurements.
