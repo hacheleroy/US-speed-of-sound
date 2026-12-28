@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## How much speed information survives unknown reflectivity?
+
+**With four emissions, an unknown layer shared by three frequency bands preserves 1.22–1.68% of the speed information available with known scatterers.** Independent unconstrained coefficients per band absorb essentially the entire local phase perturbation in this model.
+
+![Information remaining with two or four emissions and a local precision bound for four emissions](results/continuous/reflectivity_information.png)
+
+| Four emissions | 10% calibration error | 30% error | 100% error | Unknown shared layer | SD bound, known → shared (m/s) |
+|---|---:|---:|---:|---:|---:|
+| UNC liver | 20.93% | 6.80% | 3.03% | 1.64% | 0.113 → 0.935 |
+| Stanford murine | 22.43% | 6.20% | 2.24% | 1.68% | 0.075 → 0.621 |
+| Waterloo muscle | 22.47% | 7.06% | 2.80% | 1.22% | 0.227 → 2.741 |
+
+**Controlled experiment.** Reuse the geometry, bands and pulse model of the 14 recordings. Generate 12 independent scenes per file, each with 24 regions, 8 receivers and 39 unit-variance circular complex Gaussian reflectors per region. The same reflectors generate all three bands. Additive noise has complex RMS 0.1 relative to nominal unit signal RMS. This calculation uses synthetic fields on measured geometries. The known-reflectivity case assumes exact external calibration.
+
+**Information calculation.** Keep the preceding linearized, fixed-echo-time phase model. For each region use the complex Jacobian J of its effective speed and the four shared delay coefficients. An independent measurement of the complex coefficients with error RMS τ gives the effective Fisher matrix 2 Re[Jᴴ (0.01 I + τ² M Mᴴ)⁻¹ J] after eliminating local reflectivity, where M is the focused Born operator. Percentages in the column headings refer to τ relative to unit coefficient RMS. The unconstrained limit projects out the column space of M (relative singular-value threshold 1e−10). Free bands use three independent coefficient vectors. Sum the regional contributions before eliminating the shared delay screen. There is no speed prior.
+
+**Interpretation.** Cells average the trace ratio to known reflectivity at the same emission count. The last column reports the median of file-level median local Cramér–Rao standard deviation bounds. With only two emissions, unknown shared layers retain 0.36%, 0.56% and 0.60%, with bounds of 2.69, 1.48 and 6.24 m/s. All shared-layer fits retain full local rank. None of the free-band fits does. In the latter model each band has 39 complex coefficients for at most 32 complex observations. These limits depend on the scattering basis, noise and linearization. They cannot establish absolute accuracy on measured echoes.
+
+[Code](reflectivity_information.py) · [Tests](test_reflectivity_information.py) · [Information ratios, ranks and precision bounds](results/continuous/reflectivity_information.json)
+
+Use the native field tiles and file list of the preceding complex likelihood experiment.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python reflectivity_information.py
+python -m unittest test_reflectivity_information
+```
+
 ## Do complex echoes identify a speed error after integrating out reflectivity?
 
 **Stanford shows the strongest predictive signal. Almost all of it is present with the propagation model fixed.** We held out two emissions in 336 regions from 14 recordings and scored both amplitude and phase. A covariance learned from other recordings beats the scatterer model in each dataset.
