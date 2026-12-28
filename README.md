@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Do complex echoes identify a speed error after integrating out reflectivity?
+
+**Stanford shows the strongest predictive signal. Almost all of it is present with the propagation model fixed.** We held out two emissions in 336 regions from 14 recordings and scored both amplitude and phase. A covariance learned from other recordings beats the scatterer model in each dataset.
+
+![Complex predictive gains, conditional mean errors and sensitivity to the structured covariance fraction](results/continuous/complex_screen.png)
+
+| Mean log gain in nats per complex sample | Born, joint | Empirical, joint | Hybrid, fixed | Hybrid, joint | Hybrid joint NMSE |
+|---|---:|---:|---:|---:|---:|
+| UNC liver (8 files) | −0.01532 | 0.01000 | 0.00289 | 0.00300 | 1.0030 |
+| Stanford murine (3) | −0.02023 | 0.21679 | 0.14314 | 0.14714 | 0.9646 |
+| Waterloo muscle (3) | −0.01436 | 0.01355 | 0.00549 | 0.00516 | 0.9927 |
+
+**Generative likelihood.** At each of three frequencies, integrate independent circular complex Gaussian scatterers through the local Born operator M. Mix the resulting covariance M Mᴴ with white noise. The empirical alternative uses a geometry-weighted second moment of focused echoes from other files in the same dataset. The hybrid gives these two independent components equal weight. The structured fraction is 0.10 here. At 0.40, hybrid log gains become negative for UNC and Waterloo. The table uses normalized white complex noise as reference. The earlier phase-only score uses different units and a different reference.
+
+**Prediction.** Scale each region and band using only the two observed emissions. Fit 24 local effective speeds and a four-coefficient centred receive delay screen shared across regions by regularized likelihood. Prior scales are 40 m/s and 10 ns. Use a linearized travel-time phase with fixed central echo time. Score the remaining two emissions at eight receivers using the conditional Gaussian mean and Schur complement. Removing cross-emission conditioning while retaining the marginal covariance gives hybrid gains of 0.00596, 0.09161 and −0.00136. Conditioning helps most at Stanford.
+
+**Recovery control.** Impose the model's phase rotations for −40 and +40 m/s on the recorded fields and refit. Relative to the unmodified hybrid fit, mean inferred shifts are (+0.70, −0.74) m/s for UNC, (−1.34, +2.19) for Stanford and (+2.16, +0.56) for Waterloo. This is a linearized perturbation test. Even here the inferred response is far too small to support absolute speed estimates.
+
+[Code](complex_screen.py) · [Tests](test_complex_screen.py) · [File-level fits and held-out scores](results/continuous/complex_screen.json)
+
+Reuse the native field tiles and file list of the local spectrum experiment.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python complex_screen.py
+python -m unittest test_complex_screen
+```
+
 ## Can a shared receive delay be separated from sound speed?
 
 **Reusing a physical receiver across regions breaks a local ambiguity.** In all 14 files, the linearized phase model distinguishes 24 effective speed perturbations from a shared delay per channel, up to a common delay offset. The experimental likelihood still predicts held-out phases less accurately than a uniform density.
