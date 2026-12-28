@@ -8,6 +8,36 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does shallow angular memory identify sound speed?
+
+**The most predictive component at 12 mm is insensitive to an imposed speed shift.** Combining receivers restores some sensitivity, but the native estimates disagree with independent bulk measurements.
+
+![Depth dependence, native prediction minima and recovered phase perturbations on Waterloo calf](results/continuous/depth_speed.png)
+
+**Mechanism.** Reuse the separate-frequency predictor on 336 tiles in 14 files. Without refitting, keep only inputs from the target receiver or only other receivers. At 12 mm on Waterloo calf, normalized mean squared error (NMSE, 1 for a zero forecast) is 0.9424 in full, 0.9350 with the same receiver and 1.0075 with the others. Independent receiver phases shared across emissions give expected NMSE 0.9397. A common receive phase cancels between transmissions on the same channel. This makes prediction relatively insensitive to a receive delay error.
+
+**Angular control.** Across all 31 native emissions, the modulus of the normalized inner product over eight focused receivers falls with depth for adjacent angles. At 8° separation it stays close to the deep value. This links the shallow gain to short-range angular coherence. It does not isolate a unique scattering mechanism.
+
+| Depth (mm) | Coherence 1° | Coherence 8° | Full NMSE | Shift RMSE (m/s) |
+|---|---:|---:|---:|---:|
+| 12 | 0.550 | 0.351 | 0.9424 | 15.8 |
+| 20 | 0.434 | 0.333 | 1.0006 | 120.8 |
+| 28 | 0.406 | 0.340 | 0.9919 | 73.7 |
+| 36 | 0.367 | 0.327 | 0.9962 | 100.4 |
+
+**Speed test.** Keep RF windows and steering slowness fixed. Scan 1380–1660 m/s in 5 m/s steps, rescaling depth to preserve the central echo time. Select on the first hidden emission averaged over six lateral positions per file and depth. Evaluate on the second. Impose ±40 m/s via relative phase delays and compare the optimum with its unperturbed value. This tests the assumed phase model on recorded signals. It does not simulate a new medium.
+
+At 12 mm all three same-receiver optima stay at the search boundaries. Full estimates shift by (−50, +5), (−35, +35) and (−30, +35) m/s. Native minima are 1655, 1470 and 1435 m/s for W10, W13 and W15, versus bulk references of 1568, 1583 and 1577 m/s. These references average different paths. Second-target NMSE moves only from 0.9578 to 0.9558. On UNC at 12 mm the comparison of lateral averages gives 101.3 m/s RMSE against the harmonic reference versus 120.5 for fixed 1540, with deterioration at greater depths. The evidence supports a relative perturbation check only.
+
+[Implementation](depth_speed.py) · [Tests](test_depth_speed.py) · [Per-file curves and controls](results/continuous/depth_speed.json)
+
+Reuse the field tiles, native Waterloo RF cache and local spectrum results below.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python depth_speed.py
+python -m unittest test_depth_speed
+```
+
 ## Does local spectral covariance predict hidden transmissions?
 
 **Learning correlations between frequencies gives no consistent advantage.** The strongest prediction occurs in superficial Waterloo muscle when the estimator treats frequency bands separately. We stop before inversion.
