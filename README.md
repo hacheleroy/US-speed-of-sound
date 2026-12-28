@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a field model predict the missing reflection matrices?
+
+**A simple covariance learned separately in each frequency band gives the best mean log score of the five models below on all three datasets.** On Stanford it reduces normalized error from 1.0025 to 0.9441. The advantage varies across files. The fitted phases still fail to recover the full imposed speed change.
+
+![Hidden-emission scores and response to phase perturbations by file and dataset](results/continuous/matrix_field.png)
+
+| Dataset | Born gain | Pooled | Split | Local | Fixed | Fixed NMSE | Fixed response at ±5 / ±40 m/s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| UNC liver, 8 files | 0.00844 | 0.00149 | 0.00413 | 0.00210 | 0.00971 | 1.0021 | 0.228 / 0.056 |
+| Stanford murine, 3 | 0.02643 | 0.05909 | 0.08903 | 0.09030 | 0.21229 | 0.9441 | 0.251 / 0.216 |
+| Waterloo muscle, 3 | 0.00562 | 0.00574 | 0.00553 | 0.00385 | 0.01306 | 0.9818 | 0.029 / −0.014 |
+
+**Field generator.** For each of 24 regions per recording, concatenate three nominally focused 8-receiver by 4-emission complex matrices. Learn modes directly from the training fields. A sample is the sum of independent circular complex Gaussian mode coefficients scaled by the square roots of their empirical eigenvalues and an isotropic Gaussian residual, with respective power multipliers α and 1−α. This avoids assigning a set of discrete scatterer positions. It still uses a nominal propagation time and finite aperture. Each test band uses the first two emissions for normalization. Gaussian conditioning gives the mean and full joint covariance of the other 48 complex entries. The code samples that distribution and checks marginal coverage.
+
+**Controls.** Hold out each file within its own acquisition family. Born uses the archived three-frequency scatterer fit below. Pooled averages regions uniformly. Local uses a geometry kernel. For both, select a rank cap of 4, 12 or 96 and α of 0.025, 0.10, 0.25 or 0.50 by inner file holdout on training data. Split zeros the cross-band blocks of Local with the same settings. Fixed uses the previous per-band empirical control with all modes and α = 0.10. Gains are relative to white noise in nats per hidden complex sample. Dots show files and bars show means. The fixed control's 80% circular regions cover 78.8%, 80.7% and 83.7% of entries, respectively.
+
+**Limit.** Only one inner training file remains for Stanford and Waterloo. Local beats Born on 5 of 14 files. The speed diagnostic refits the same four-emission regularized model with a shared delay screen after imposing linearized phase perturbations. Unit response would indicate complete recovery. This test neither establishes absolute tissue speed nor reconstructs the full native aperture.
+
+[Code](matrix_field.py) · [Tests](test_matrix_field.py) · [Inner scores, coverage, prediction and speed diagnostics](results/continuous/matrix_field.json)
+
+Reuse the native field tiles and the archived frequency prior results.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python matrix_field.py
+python -m unittest test_matrix_field
+```
+
 ## Does a learned spectral prior recover speed on recorded echoes?
 
 **The fitted prior raises local Fisher information by a factor of 1.22–2.16 relative to independent bands. It fails to recover known phase perturbations on the held-out RF.** Sharing spectral coefficients improves the internal sensitivity of the model, with little benefit for predicting hidden emissions.
