@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from frequency_prior import audit, conditional, adj
 from complex_screen import tile, screen, OUT
-from speckle_rf import DIR
+from pathlib import Path
 from spectral_prior import TRAIN, TEST, cn
 from local_spectrum import weights
 
@@ -16,7 +16,7 @@ BLOCK = np.kron(np.eye(3), np.ones((32, 32)))
 
 def read(key):
     # Reuse the nominal phase and delay derivatives only. Discard tile's Born K.
-    with np.load(DIR / (key + "field.npz")) as src:
+    with np.load(Path("native") / (key + "field.npz")) as src:
         data = {
             s: src[s][:, 0]
             for s in ("tx", "rx", "ang", "center", "normal", "depth", "freq", "y")
