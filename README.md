@@ -8,6 +8,35 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Which propagation delays can reflectivity mimic?
+
+**Rapid angular phase variations are the most distinguishable of the four modes tested.** This result depends strongly on the allowed scattering model. It does not identify a local sound-speed map.
+
+![Delay energy remaining after nuisance projection, sensitivity to model choice and injected delay recovery](results/continuous/delay_modes.png)
+
+| Remaining ripple energy | One band | Two transmissions | Four transmissions | Independent bands | Denser layer |
+|---|---:|---:|---:|---:|---:|
+| UNC simulations | 0.0% | 3.8% | 29.7% | 0.03% | 0.8% |
+| Stanford phantoms | 0.0% | 4.2% | 41.5% | 0.0% | 0.0% |
+| Waterloo calf | 0.8% | 8.7% | 49.2% | 1.2% | 3.9% |
+
+**Local diagnostic.** We reuse 336 native RF tiles from 14 files. Each tile contains eight receivers, four transmissions and three frequency bins. For a delay pattern D, the complex first-order change in the observed matrix Y is J = −2πif Y D. We project J away from changes described by a 13×3 grid of complex scatterers shared across frequencies, a complex gain per band and the two phase derivatives of translating the focus. The percentage is the squared residual norm divided by the squared norm of J. We use a complex nuisance span, which also allows complex multiples of the translation derivatives. We retain singular values above one millionth of the largest at each projection stage.
+
+**Modes.** A constant delay lies in the band gains. A linear tilt is indistinguishable from lateral translation by construction. The sum of squared transmit and receive direction sines retains at most 0.011% on average after including translation, versus 40–44% without it. The ripple sums sin(5πs) over the two direction sines s. All nonconstant patterns are centered and scaled to unit RMS. The table changes one condition at a time around four transmissions and three shared bands. Independent coefficients per frequency or a 17×7 grid consume nearly the whole observation space. The 13×3 model itself leaves 59–60% of the original field energy unexplained. Some residual sensitivity can reflect model mismatch.
+
+**Paired injection check.** We add a 2 ns RMS ripple and/or a random field from 72 off-grid scatterers at 10% RMS, plus 1% complex noise. We fit the ripple amplitude to the difference from a known baseline after projection. With both changes present, RMSE is 0.49 ns on UNC, 0.80 ns on Stanford and 0.17 ns on Waterloo, compared with 0.062, 0.093 and 0.034 ns for delay and noise alone. Each tile uses 16 realizations. We omit amplitude fitting in saturated designs where the residual direction can vanish. These perturbations are synthetic. The test assumes a known mode and a paired reference.
+
+[Projection and injections](delay_modes.py) · [Gauge and projection tests](test_delay_modes.py) · [Ranks and errors by file](results/continuous/delay_modes.json)
+
+Use the native RF cache below. The first command prepares the field tiles and can be skipped when they already exist.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python pulse_field.py
+python delay_modes.py
+python -m unittest test_delay_modes
+```
+
 ## Does a better angular prediction identify sound speed?
 
 **The score responds to injected phase errors. On UNC-liver it fails to recover spatial variations.** The experimental prediction gains below do not establish that the fitted speeds are physically correct.
