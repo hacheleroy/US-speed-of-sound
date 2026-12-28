@@ -8,6 +8,32 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a learned correction make information predict speed accuracy?
+
+**Across 24 Waterloo masks the rank correlation between expected information and transmission error moves from +0.340 to +0.282.** A useful ranking would associate larger information with *smaller* error. The correction slightly improves the mean log score of the recorded matrices, but the design rule still selects the same receivers and emissions.
+
+![Inner validation, expected information versus reference error and selected mask errors on three held-out Waterloo recordings](results/continuous/discrepancy_design.png)
+
+| Covariance | Mean log score per entry ↑ | Information, selected mask (bits) | Selected MAE (m/s) ↓ | Central control MAE (m/s) ↓ |
+|---|---:|---:|---:|---:|
+| Propagation model | −0.94002 | 0.350 | 48.02 | 46.72 |
+| Cross-fitted correction | −0.93881 | 0.328 | 47.06 | 46.74 |
+
+**Learning.** Leave each calf recording out. On the other two, estimate a complex second moment across 24 regions per file and band. Normalize its trace to 32 and shrink 10% toward identity to obtain H. The corrected covariance is (1−w) V(c, stretch, power) + w H. This represents a speed-independent component of the discrepancy. It can absorb real signal. We fit neither a spatial speed map nor a change in the wave equation.
+
+**Nested validation.** Swap the two training files and maximize their mean prior-predictive log density over four disjoint eight-channel subsets. The original grid with increments of 0.25 up to 0.75 plus 0.90 always chose zero. An exploratory refinement adds 0.025, 0.05, 0.10 and 0.15. Weights selected for held-out W10, W13 and W15 are 0.10, 0.05 and 0.025. Refit H on both training files. Report the held-out log score averaged across all masks, omitting the common complex Gaussian constant. References enter only the final error comparison.
+
+**Design audit.** Repeat the earlier seven-speed experiment with 96 pilot and 288 validation draws. Use shared physical draws across models and independent complex draws for the correction. Every fold selects TX 1 and 4 (−2° and +1°) and edge receivers 1, 2, 7 and 8. The control uses TX 1 and 2 and receivers 3–6. Corrected means are 1553.75, 1503.73 and 1529.69 m/s. Spearman correlations use mean validation information and mean absolute error across the three files for each mask. The masks overlap heavily and the sample is small. Neither ranking supports a change to the acquisition protocol.
+
+[Code](discrepancy_design.py) · [Tests](test_discrepancy_design.py) · [Inner scores, estimated speeds and rankings](results/continuous/discrepancy_design.json)
+
+Reuse the Waterloo field tiles and the archived aperture design results.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python discrepancy_design.py
+python -m unittest test_discrepancy_design
+```
+
 ## Which transmit and receive pairs carry speed information?
 
 **The model favours receivers near the aperture edges. Its preferred configurations increase speed information in matched simulations but fail to reduce reference error on Waterloo or UNC.** Acquisition design is sensitive to the assumed scattering law.
