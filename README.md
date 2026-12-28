@@ -8,6 +8,37 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Which neighboring transmissions predict a missing echo?
+
+**Matching the receive direction to the change in transmit angle makes neighboring echoes predictive.** On Stanford phantoms the mean held-out error at the closest spacing falls from 0.851 to 0.346. In Waterloo calf scans, direction-specific calibration matters as well.
+
+![Complex coherence and leave-one-file-out prediction across angular separations](results/continuous/angular_memory.png)
+
+| Dataset and nearest spacing | Same receiver | Opposite shift | One shifted source | Two shifted sources | Shift per target |
+|---|---:|---:|---:|---:|---:|
+| UNC-liver simulations, 1.41° | 0.990 | 1.001 | 0.911 | 0.842 | 0.843 |
+| Stanford phantoms, 0.56° | 0.851 | 0.982 | 0.475 | 0.346 | 0.346 |
+| Waterloo calf, 1° | 0.999 | 1.000 | 0.886 | 0.858 | 0.426 |
+
+**Measurement.** We focus the first RF frame at 24 locations per file and 1540 m/s using a 4 µs Hann gate and three frequency bins. For each of three target transmissions around the local normal, we take the two surrounding transmissions at offsets 1, 2, 3, 4, 6 or 8. These are element offsets on UNC and Stanford, and degree offsets after sorting Waterloo angles. The x axis shows the mean angular separation. Actual angles in synthetic aperture vary with depth. We restrict target receive direction sines to ±0.32, exclude direct reciprocal copies and keep common valid receivers across shift controls at each spacing.
+
+**Angular memory.** For a target and source with transmit direction sines t and u, we evaluate the focused source at receive sine r + t − u to preserve the sum of transverse wave vectors. We linearly interpolate complex fields. Opposite reverses this shift. The top row plots the magnitude of the normalized complex inner product pooled across locations and targets, averaged over bands, sides and files. At the nearest spacing Same to Shift increases from 0.086 to 0.297 in UNC, 0.324 to 0.742 in Stanford and 0.058 to 0.333 in Waterloo.
+
+**Transfer.** We fit complex linear weights per frequency and spacing using the other files in each dataset. Target energy normalizes each training tile and the test loss. Test targets never enter the fitted weights or input fields for their own prediction. The table shows mean normalized squared error, where zero prediction gives one. These target and aperture choices differ from the earlier wide-layer experiment. Only comparisons within this table use matched targets.
+
+**Sensitivity to direction.** Pooling all target angles gives Waterloo errors of 0.858, 0.961 and 0.784 at 1°, 2° and 3°. Fitting each target separately gives 0.426, 0.616 and 0.655. We added this comparison after inspecting the pooled result. At 1° all three Waterloo files favor this finer calibration. The files are few and this finding needs independent replication. Stanford also varies considerably, with errors of 0.796, 0.114 and 0.127 at the nearest spacing with shared weights.
+
+**Isolated target check.** Restricting calibration and scoring to the 0° target in Waterloo and using only the −1° and +1° emissions gives NMSE 0.424, versus 0.995 at unchanged receive positions. At the nearest spacing, predictions with separate weights retain 16.1%, 66.1% and 57.7% of target power on average in UNC, Stanford and Waterloo. All tests fix the speed at 1540 m/s. Predicting an echo does not demonstrate sensitivity to local sound speed.
+
+[Measurement and cross-validation](angular_memory.py) · [Phase and complex prediction checks](test_angular_memory.py) · [Results by file and angle](results/continuous/angular_memory.json)
+
+After preparing the native Open-H-RF cache below, run
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python angular_memory.py
+python -m unittest test_angular_memory
+```
+
 ## Can a transmit calibration transfer to another file?
 
 **The fit recovers injected delays within 2 ns. On native RF it mostly attenuates the predictions.** With gain and delay correction, mean predicted power stays below 1% of target power in each dataset. A near-unit error by itself is weak evidence for a useful propagation model.
