@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does a better angular prediction identify sound speed?
+
+**The score responds to injected phase errors. On UNC-liver it fails to recover spatial variations.** The experimental prediction gains below do not establish that the fitted speeds are physically correct.
+
+![Injected phase controls, UNC path speeds and prediction of a second emission](results/continuous/angular_speed.png)
+
+| Second emission, mean NMSE ↓ | Fixed 1540 m/s | Per tile | One speed per file |
+|---|---:|---:|---:|
+| UNC-liver, 8 simulations | 0.91468 | 0.91481 | 0.91401 |
+| Stanford, 3 phantoms | 0.45935 | 0.43271 | 0.43523 |
+| Waterloo, 3 calf scans | 0.53280 | 0.52265 | 0.52521 |
+
+**Masked prediction.** On each of 24 tiles per file we keep the 4 µs windows, angular interpolation and receiver support fixed. We scan 1380–1660 m/s by 5 m/s, scaling depth with speed to preserve nominal axial echo time. We change transmit and receive phases at three frequencies, holding plane-wave steering slowness fixed. This is a local phase approximation. For each target, frequency and spacing, two neighbors at offsets ±1 or ±3 predict the complex field after shifting the receive direction. We normalize by source power at 1540 and fit complex ridge coefficients and residual variance on the other files of that dataset at 1540.
+
+We minimize the mean of log variance plus squared residual energy divided by variance for the central transmission. This is a composite Gaussian score with overlapping inputs. The table scores a second transmission two positions away at the selected speed. Neither target is its own or the other's input at that tile. Some sources are shared and nearby tiles can overlap. The grid optimum is an apparent path speed, with no calibrated uncertainty.
+
+**Identifiability check.** Matched random angular fields with imposed phase shifts at 1440, 1540 and 1620 m/s yield tile RMSEs of 5.3, 6.2 and 6.4 m/s. These controls use the same delay law as the inversion. Against the UNC harmonic path references, RMSE rises from 103.55 m/s at fixed 1540 to 105.57 with one estimate per file and 143.73 per tile. After subtracting each file's mean error, the tile RMSE is 89.27 versus 18.15 m/s for a constant. The tile optimum hits a grid limit in 28% of UNC tiles. With only ±3 neighbors the file-level RMSE falls to 62.15 m/s, while the tile error remains 117.56. Two of three Stanford file optima hit 1660. Waterloo has bulk transmission measurements only.
+
+[Likelihood and controls](angular_speed.py) · [Tests](test_angular_speed.py) · [Scores, speeds and references](results/continuous/angular_speed.json)
+
+With the same native RF cache as below, run
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python angular_speed.py
+python -m unittest test_angular_speed
+```
+
 ## Which neighboring transmissions predict a missing echo?
 
 **Matching the receive direction to the change in transmit angle makes neighboring echoes predictive.** On Stanford phantoms the mean held-out error at the closest spacing falls from 0.851 to 0.346. In Waterloo calf scans, direction-specific calibration matters as well.
