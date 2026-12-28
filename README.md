@@ -8,6 +8,35 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does local spectral covariance predict hidden transmissions?
+
+**Learning correlations between frequencies gives no consistent advantage.** The strongest prediction occurs in superficial Waterloo muscle when the estimator treats frequency bands separately. We stop before inversion.
+
+![File-held-out transmission prediction at four depths with nested regularization](results/continuous/local_spectrum.png)
+
+| Dataset | Local reflectivity, fixed loading | Tuned | Pooled | Separate | Joint |
+|---|---:|---:|---:|---:|---:|
+| UNC liver simulations | 1.5737 | 1.0001 | 1.0000 | 0.9999 | 1.0002 |
+| Stanford phantoms | 1.5276 | 1.0000 | 0.9967 | 0.9927 | 1.0076 |
+| Waterloo calf | 1.6594 | 1.0005 | 0.9953 | 0.9828 | 0.9957 |
+
+Each number is mean normalized squared error (NMSE) over regions. Predicting zero gives one. Each of 14 files supplies six lateral positions at 12, 20, 28 and 36 mm. Only the first two of four emissions per test region set band scales and condition predictions of the remaining two. The entire test file is excluded from fitting and hyperparameter selection.
+
+**Reflectivity.** Fit a complex 3 × 3 correlation on the 13 × 3 scatterer grid by weighting covariance moments from other files. Gaussian distances use 8 mm in depth, 6 mm laterally, 0.1 in the surface normal and 0.08 RMS in transmit and receive direction cosines. At loading 0.12 the local results barely differ from the global fit below. Tuned chooses the loading by internal leave-one-file-out prediction on the remaining files. The grid includes 0.12, 1, 10, 100 and a zero prediction. In 12 of 14 folds the physical model selects zero.
+
+**Channel controls.** Remove nominal propagation phase, then estimate complex echo second moments using all four emissions from other files. Pooled averages regions equally within each frequency, Separate uses the geometry weights within each frequency, and Joint also includes cross-frequency terms. All use the same nested loading search. These controls have more training information than the reflectivity fit. The Separate versus Joint contrast isolates the value of adding frequency coupling under this selection procedure.
+
+**Depth check.** At 12 mm the separate-band Waterloo errors are 0.951, 0.943 and 0.933. The pooled mean over the three deeper planes is near one. With three muscle files and three phantom files, this exploratory result does not establish local sound-speed sensitivity.
+
+[Estimator](local_spectrum.py) · [Checks](test_local_spectrum.py) · [Validation losses, local fits and per-region errors](results/continuous/local_spectrum.json)
+
+With the field files prepared as below, run
+
+```bash
+OPENBLAS_NUM_THREADS=1 python local_spectrum.py
+python -m unittest test_local_spectrum
+```
+
 ## Do learned frequency correlations help recover propagation delays?
 
 **The fit recovers a known spectral correlation on matched controls. On native data it stays close to the independent-band model.** The delay estimates below use injected changes with a known baseline. The separate prediction test uses untouched native transmissions.
