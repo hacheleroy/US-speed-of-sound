@@ -8,6 +8,39 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can partially correlated reflectivity prevent spurious delays?
+
+**The main gain in native RF prediction comes from shrinking the signal toward zero.** On 13 of 14 files the marginal likelihood chooses the largest noise level. The fitted correlation is difficult to interpret when so little coherent power remains.
+
+![Controlled and native transmission errors, with selected inter-band correlations](results/continuous/marginal_bands.png)
+
+| Native test NMSE | Selected noise | + delays | Fixed noise | + delays |
+|---|---:|---:|---:|---:|
+| UNC-liver | 0.99992 | 0.99991 | 1.1791 | 1.3148 |
+| Stanford-murine | 1.00084 | 1.00089 | 1.1755 | 1.3231 |
+| Waterloo-muscle | 1.01119 | 1.01337 | 1.2743 | 1.4105 |
+
+**Model.** Each of nine independent complex scatterers has three frequency coefficients with unit variance and common pairwise correlation r. Gaussian integration gives the observation covariance in bands i,j as Aᵢ Aⱼ* times 1 on diagonal blocks and r elsewhere, plus white noise on the diagonal. We normalize band amplitudes using the two training transmissions, fix instrumental phases to zero and profile one power scale per tile. Before fitting delays we select r from 0, 0.25, 0.5, 0.75, 1 and relative noise variance from 0.01, 0.12, 1, 10, 100 by file-level marginal likelihood. A second analysis fixes noise at 0.12. We optimize centered relative receiver delays with a 25 ns Gaussian penalty, then predict the two unseen transmissions by Gaussian conditioning.
+
+**Matched simulations.** Across 14 geometries we set the true correlation to 0.55. With no delays all files select 0.5. With 18 ns RMS injected delays the selected model improves test NMSE from 0.2290 to 0.0650 after delay estimation. The controls below fix noise at 0.12 for every model. Entries are mean delay RMSE in ns.
+
+| True correlation / delay RMS | Independent | Fully shared | Selected correlation |
+|---|---:|---:|---:|
+| 0 / 0 ns | 2.52 | 16.58 | 2.52 |
+| 0.55 / 0 ns | 2.52 | 9.27 | 2.67 |
+| 0.55 / 18 ns | 2.81 | 10.16 | 3.20 |
+
+**Limits.** Allowing decorrelation helps compared with forced sharing. Independent reflectivity gives the lowest delay error in the partial-correlation control. In the 336 native tiles (eight UNC simulations, three Stanford phantoms, three Waterloo calf scans), average predicted-to-measured power after fitting delays is 0.053%, 0.022% and 1.194%, respectively. Zero prediction gives NMSE one. The fitted delays cannot yet support local speed inversion. All geometries use 1540 m/s.
+
+[Marginal likelihood and controls](marginal_bands.py) · [Gradient and split tests](test_marginal_bands.py) · [File-level results](results/continuous/marginal_bands.json)
+
+After preparing native RF as below, run
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python marginal_bands.py
+python -m unittest test_marginal_bands
+```
+
 ## Can frequency and aperture separate three sources of error?
 
 **Changing reflectivity across frequency can mimic an aberration.** With zero imposed delay, the fitted RMS delay averages 2.18 ns for shared scatterers and 26.32 ns for independent reflectivities across bands. Adding delays worsens held-out predictions in all 14 native RF files.
