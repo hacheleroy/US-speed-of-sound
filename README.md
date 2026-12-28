@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does wave propagation improve the reflection distribution?
+
+**A travel-time rotation gives a higher mean conditional log score than angular-spectrum transport in all three datasets.** The wave model improves slightly on a fixed field for UNC and Waterloo but loses ground on Stanford. The inferred speed remains sensitive to how a perturbation is imposed.
+
+![Held-out log gains and responses to matched simulations and two transformations of measured fields](results/continuous/wave_field.png)
+
+| Dataset | Fixed gain | Ray gain | Wave gain | Wave matched response | Wave response to ray / wave perturbations |
+|---|---:|---:|---:|---:|---:|
+| UNC liver | 0.00971 | 0.01228 | 0.01062 | 0.210 | −0.074 / 0.015 |
+| Stanford murine | 0.21229 | 0.21397 | 0.20431 | 0.458 | −0.654 / 0.981 |
+| Waterloo muscle | 0.01306 | 0.01465 | 0.01366 | 0.064 | −0.035 / 0.084 |
+
+**Physical constraint.** Estimate a separate complex field covariance per band and region from the other files, using the Fixed control below. At 1540 m/s use a minimum-norm angular decomposition of the sampled aperture. Transport 81 plane waves at fixed tangential slowness with longitudinal wavenumber satisfying k_z² = (ω/c)² − k_x². Use the measured aperture coordinates, fixed echo time and a homogeneous medium. Transport both receive and transmit indices. For Waterloo keep the transmitted plane waves at fixed horizontal slowness. Preserve the empirical trace per band and add the same 90% white residual. Ray rotates each entry by the exact geometric delay change. Both recover Fixed at 1540 m/s.
+
+**Prediction.** Hold out each of 14 files in turn. Use the first two emissions for normalization and for one speed posterior shared over 24 regions, with a Gaussian prior centred at 1540 m/s and scale 40 m/s on a 1460–1620 grid in 10 m/s steps. Integrate over speed to predict the other two emissions. Region-wise log gains are relative to white noise in nats per hidden complex sample. In the first panel, subtract Fixed. Dots show files and bars show means.
+
+**Sensitivity.** Divide the posterior mean difference for ±20 m/s by 40 m/s. One denotes full response. Use 64 paired synthetic draws under each model, then separately transform the measured matrices using either propagation law. Wave injection mixes the full aperture before selecting the inputs and renormalizing. It is an internal sensitivity check excluded from the prediction score. On Stanford the individual Wave responses to wave injection are 0.003, 1.464 and 1.477. Their mean near one hides large errors. No reference tissue speed enters these checks. The model tests a single effective speed over small submatrices and cannot resolve a heterogeneous map.
+
+[Code](wave_field.py) · [Tests](test_wave_field.py) · [Speed posteriors, prediction and sensitivity by file](results/continuous/wave_field.json)
+
+Reuse the native field tiles and archived matrix-field controls below.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python wave_field.py
+python -m unittest test_wave_field
+```
+
 ## Can a field model predict the missing reflection matrices?
 
 **A simple covariance learned separately in each frequency band gives the best mean log score of the five models below on all three datasets.** On Stanford it reduces normalized error from 1.0025 to 0.9441. The advantage varies across files. The fitted phases still fail to recover the full imposed speed change.
