@@ -8,6 +8,35 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a shared receive delay be separated from sound speed?
+
+**Reusing a physical receiver across regions breaks a local ambiguity.** In all 14 files, the linearized phase model distinguishes 24 effective speed perturbations from a shared delay per channel, up to a common delay offset. The experimental likelihood still predicts held-out phases less accurately than a uniform density.
+
+![Information after removing delay directions, simulated speed errors and log gain on measured emissions](results/continuous/shared_screen.png)
+
+| Adjacent receivers | Active channels | Smooth information retained | Per-channel retention | Simulated RMSE without / with smooth fit (m/s) | Joint RF gain (nats/edge) |
+|---|---:|---:|---:|---:|---:|
+| UNC | 43 | 93.5% | 75.5% | 3.87 / 1.93 | −0.00756 |
+| Stanford | 77 | 94.3% | 55.9% | 6.12 / 1.29 | −0.00734 |
+| Waterloo | 59 | 94.1% | 63.6% | 6.03 / 1.61 | −0.00797 |
+
+**Geometry and rank.** Match physical receiver coordinates across six lateral sites and four depths in each acquisition. At 1540 m/s the phase Jacobian has a separate speed column per region and delay columns proportional to frequency times receiver incidence. Compare a shared degree-four Chebyshev screen (four centred terms), an unrestricted shared delay per channel and independent delays within every region. For both receiver paths below, joint ranks are 28 for the smooth screen and 24 + channels − 1 for the channel model. Only differences of delays are observed. This is a local rank test on effective path speeds, with no guarantee of uniqueness under phase wrapping.
+
+**Information.** Weight by the previous fitted circular model, normalize each speed column and project out the delay subspace. The table averages the resulting information eigenvalues. The weakest direction retains only 27–32% on average by dataset for the adjacent smooth fit. Independent local delays remove all speed information. The JSON includes full spectra for adjacent and wide paths.
+
+**Matched simulation.** Use 128 draws per geometry with known unwrapped linear phase increments, speed perturbations of 25 m/s RMS, a 10 ns RMS smooth screen and 0.10 rad independent Gaussian noise. With an extra 5 ns channel disturbance the smooth fit degrades to 4.25, 3.92 and 4.29 m/s. The unrestricted shared model gives 2.04, 1.59 and 1.85 m/s. These are controlled synthetic errors on measured geometries.
+
+**Recorded RF.** Fit a regularized circular model on two emissions with Gaussian scales of 40 m/s per region and 10 ns per screen coefficient. Score the other two. The joint fit improves on fixed geometry for UNC and Stanford with adjacent receivers, but loses on Waterloo. A further two-fold test holds out alternate lateral sites as well. There the fitted screen transfers to new sites and the local speed remains at its prior mean. Joint gains are −0.00781, −0.00917 and −0.00718 nats per edge versus uniform. These results support sharing delays in a better scattering model. They do not validate absolute speed maps.
+
+[Code](shared_screen.py) · [Tests](test_shared_screen.py) · [Ranks, spectra and transfer scores](results/continuous/shared_screen.json)
+
+Reuse the same native field tiles and local spectrum file list.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python shared_screen.py
+python -m unittest test_shared_screen
+```
+
 ## Do phase differences between receivers constrain sound speed?
 
 **Wider receiver spacing increases model Fisher information at all 12 dataset–depth combinations. The fitted phase distributions lose to a uniform forecast on held-out emissions.** These conditional information values would overstate what we can infer from the recordings.
