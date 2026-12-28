@@ -8,6 +8,39 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a transmit calibration transfer to another file?
+
+**The fit recovers injected delays within 2 ns. On native RF it mostly attenuates the predictions.** With gain and delay correction, mean predicted power stays below 1% of target power in each dataset. A near-unit error by itself is weak evidence for a useful propagation model.
+
+![Effective transmit calibration in matched controls and held-out RF files](results/continuous/tx_response.png)
+
+| Test NMSE | Matched control | UNC simulations | Stanford phantoms | Waterloo calf |
+|---|---:|---:|---:|---:|
+| Wide layer | 1.1348 | 1.2707 | 1.1075 | 1.5166 |
+| Gain only | 0.9609 | 0.9998 | 0.9969 | 0.9990 |
+| Delay only | 0.7733 | 1.2697 | 1.1085 | 1.4958 |
+| Gain and delay | 0.7665 | 0.9999 | 0.9979 | 1.0015 |
+| Complex gain per frequency | 0.7674 | 0.9996 | 0.9955 | 1.0053 |
+| Neighbor with gain and delay | 0.9642 | 1.0005 | 1.0011 | 1.0003 |
+| Predict zero | 1 | 1 | 1 | 1 |
+
+**Protocol.** We retain all 336 tiles and the previous wide layer at 1540 m/s, with relative noise variance 0.12. We predict two held-out transmissions from two inputs at eight receivers and three frequencies. For each dataset we leave out a whole file. All other files in that group supply input and target examples for the fit. We estimate a nonnegative gain and a delay between −150 and +150 ns in 1 ns steps per output slot, shared over receivers and tiles. Each tile contributes equally to normalized error. This effective transfer function can absorb model mismatch and does not identify a physical probe response.
+
+**Checks.** In a matched simulation we multiply the two targets by gains 0.80 and 1.15 and apply delays +60 and −40 ns. The estimated gains average 0.798 and 1.120. Delay alone already recovers most of the gain in prediction. Neighbor shifts the corresponding input echo by the geometric delay at the tile center. NeighborFit calibrates this baseline in the same way. Panel C gives the real normalized inner product, first across all target values in each file and then averaged across files.
+
+**Native RF.** Delay alone leaves the errors above one. Adding gain reduces predicted power to 0.123%, 0.641% and 0.960% of target power in UNC, Stanford and Waterloo. The gain-only control matches or improves the mean NMSE in all groups. The original wide-layer errors reproduce tile by tile. These results motivate measuring coherence versus transmit separation before attempting another inversion for local sound speed.
+
+[Cross-file fit](tx_response.py) · [Known delays and held-file checks](test_tx_response.py) · [Fold parameters and tile errors](results/continuous/tx_response.json)
+
+Use the native cache described below. Running the previous pulse experiment creates the field files.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python pulse_field.py
+python tx_response.py
+python -m unittest test_tx_response
+```
+
 ## Can a spatial scattering layer and finite pulses predict unseen echoes?
 
 **A two-dimensional layer reduces error in off-grid simulations. It does not consistently improve prediction on native RF.** At fixed relative noise variance 0.12, a wider layer improves the Stanford phantom mean. All native group means remain above the error of predicting zero.
