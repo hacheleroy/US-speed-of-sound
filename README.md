@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Do learned frequency correlations help recover propagation delays?
+
+**The fit recovers a known spectral correlation on matched controls. On native data it stays close to the independent-band model.** The delay estimates below use injected changes with a known baseline. The separate prediction test uses untouched native transmissions.
+
+![Learned correlation magnitudes, prediction of held-out emissions and error on injected off-grid changes](results/continuous/spectral_prior.png)
+
+| Group | Mean fitted magnitudes, low–mid / low–high / mid–high | Held-out NMSE, independent / learned | Off-grid delay RMSE, independent / learned (ns) |
+|---|---:|---:|---:|
+| UNC simulations | 0.020 / 0.025 / 0.019 | 1.5740 / 1.5743 | 0.1529 / 0.1529 |
+| Stanford phantoms | 0.054 / 0.053 / 0.084 | 1.5287 / 1.5274 | 0.5309 / 0.5293 |
+| Waterloo calf | 0.060 / 0.069 / 0.037 | 1.6621 / 1.6615 | 0.0407 / 0.0407 |
+
+**Cross-fitting.** We model a 13×3 grid of complex scatterers with a common Hermitian 3×3 correlation matrix Q across frequencies. The echo covariance block between bands i and j equals Qᵢⱼ Aᵢ Aⱼᴴ. We estimate the complex entries by least squares on empirical covariance blocks using the first two transmissions of other files in the same dataset. We symmetrize, floor eigenvalues at 0.01 and normalize the diagonal to one. Each band is scaled with its two observed transmissions. Gaussian conditioning predicts the other two, with noise variance 0.12. All group means exceed the zero predictor's NMSE of one, including the fully shared model (1.312, 1.355 and 1.392). Weak fitted dependence may reflect model mismatch or phase cancellation across files.
+
+**Positive control.** The imposed correlation is 0.73 per frequency step with a phase increment of 0.45 radians. The fitted adjacent magnitudes are 0.695–0.730, with 0.528–0.534 between the outer bands. These controls use eight independent realizations per training tile and the same grid as the fit.
+
+**Differential test.** On each of 336 tiles we inject a known angular ripple of signed amplitude ±2 ns, random reflectivity changes at nominal 10% RMS and 1% noise. We use 16 realizations, both on the grid and with 72 off-grid scatterers. A generalized least-squares estimator removes band gains and focus translations while weighting by the modeled scattering covariance. Matched uses correlations learned from the positive controls. It reduces on-grid delay RMSE on Stanford from 0.160 to 0.136 ns but increases it from 0.531 to 0.557 ns off grid. The JSON also includes independent off-grid changes and the known correlation. This comparison tests a specific perturbation direction, without estimating absolute tissue speed.
+
+[Fit and inversion](spectral_prior.py) · [Covariance and projection checks](test_spectral_prior.py) · [Per-file correlations and tile errors](results/continuous/spectral_prior.json)
+
+With the field tiles prepared by the pulse experiment below, run
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python spectral_prior.py
+python -m unittest test_spectral_prior
+```
+
 ## Which propagation delays can reflectivity mimic?
 
 **Rapid angular phase variations are the most distinguishable of the four modes tested.** This result depends strongly on the allowed scattering model. It does not identify a local sound-speed map.
