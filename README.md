@@ -8,6 +8,34 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Which transmit and receive pairs carry speed information?
+
+**The model favours receivers near the aperture edges. Its preferred configurations increase speed information in matched simulations but fail to reduce reference error on Waterloo or UNC.** Acquisition design is sensitive to the assumed scattering law.
+
+![Expected information for 24 designs in two geometries, with reference errors and pilot choices marked by stars](results/continuous/aperture_info.png)
+
+| Geometry and design | Information (bits) | Matched MAE (m/s) | Reference MAE (m/s) |
+|---|---:|---:|---:|
+| Waterloo TX 1,2 / centre | 0.104 | 42.04 | 46.72 |
+| Waterloo TX 1,4 / edges | 0.350 | 37.60 | 48.02 |
+| UNC TX 1,2 / centre | 0.106 | 47.19 | 106.58 |
+| UNC TX 2,4 / edges | 0.699 | 26.97 | 118.47 |
+
+**Design.** Compare all six pairs of four stored emissions with four subsets of four receivers. Each design keeps eight complex channels per band. One-based receiver indices are 3,4,5,6 (centre), 1,2,7,8 (edges), 1,3,5,7 (Even in zero-based indexing) and 1,4,5,8 (split). Indices refer to the local tiles. Waterloo steering angles in stored order are −2°, 0°, −1°, +1°. UNC uses local source positions. These are retrospective subsets of the cached matrix.
+
+**Objective.** Average the KL divergence in bits between speed posterior and prior, computed as KL(posterior || prior). Share speed and aperture stretch across 24 regions, integrate over 51 complex scatterers per band and average over three signal fractions per region. The previous priors are discretized on seven speeds from 1420 to 1660 m/s in 40 m/s steps and five aperture scales. One UNC target lies below this coarse grid. Use the same synthetic full matrices for all masks. Choose each design on 96 prior draws and estimate its information on 288 fresh draws. Monte Carlo standard errors for the selected designs are 0.017 and 0.031 bits.
+
+**Validation.** The highest Waterloo validation value is still TX 1,4 with edge receivers. UNC TX 1,3 with edges reaches 0.728 bits, only 0.029 above the pilot choice (paired standard error 0.037). A unique UNC winner is unresolved. The selection rule sees neither the measured fields nor the reference speeds. Score the frozen choices against three Waterloo calf through-transmission values and eight UNC Fullwave radial-map means. Their targets differ. The high information under the prior does not establish a reliable experimental acquisition rule. Previous 16-channel benchmarks remain below.
+
+[Code](aperture_info.py) · [Tests](test_aperture_info.py) · [All configurations and estimates](results/continuous/aperture_info.json)
+
+Reuse the native tiles and the earlier reference archive.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python aperture_info.py
+python -m unittest test_aperture_info
+```
+
 ## Does joint inference agree with an independent transmission measurement?
 
 **On three Waterloo calf recordings, marginalizing aperture scale and reflectivity power gives a mean absolute error of 32.79 m/s versus 36.11 m/s for a constant 1540.** Only W13 improves over the constant. The transmission path differs from the pulse-echo paths, and the intervals are wide.
