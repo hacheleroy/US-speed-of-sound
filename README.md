@@ -8,6 +8,38 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a spatial scattering layer and finite pulses predict unseen echoes?
+
+**A two-dimensional layer reduces error in off-grid simulations. It does not consistently improve prediction on native RF.** At fixed relative noise variance 0.12, a wider layer improves the Stanford phantom mean. All native group means remain above the error of predicting zero.
+
+![Off-grid simulation and held-out native transmission error and correlation](results/continuous/pulse_field.png)
+
+| Test NMSE | Off-grid | UNC | Stanford | Waterloo |
+|---|---:|---:|---:|---:|
+| 9 points on a line | 0.7877 | 1.1790 | 1.1779 | 1.2329 |
+| 41 points on a line | 0.6896 | 1.2928 | 1.4451 | 1.3258 |
+| 41 × 33 layer, impulse | 0.1184 | 1.6300 | 1.6128 | 1.7381 |
+| Layer, one cycle | 0.1212 | 1.6061 | 1.5810 | 1.7032 |
+| Layer, three cycles | 0.2110 | 1.4333 | 1.2815 | 1.4168 |
+| Wider layer, one cycle | 0.7288 | 1.2707 | 1.1075 | 1.5166 |
+| Select geometry and pulse | 0.1199 | 1.2707 | 1.1075 | 1.5166 |
+| Also select noise | 0.1059 | 1.0874 | 1.0023 | 1.0019 |
+
+**Forward model.** The line and layer share a lateral half-width of 6% of depth, extended to 22% for Wide. The layer spans ±1.4 mm axially. For each scatterer and transmit–receive pair we propagate the pulse at 1540 m/s and integrate its complex spectrum in a continuous 4 µs Hann gate around the nominal arrival. The Gaussian envelope width at half maximum is one or three cycles of the central bin. These are candidate responses without instrument calibration. Relative to the earlier model the gate is explicit for the layer. The nine-point line reproduces the previous narrow operator.
+
+**Validation.** Proper complex Gaussian reflectivity is integrated analytically. Two emissions determine the conditional mean of two disjoint emissions at eight receivers and three frequencies. We select geometry and pulse per file by marginal likelihood on the two inputs only, profiling tile power. Noise selection additionally searches 0.01, 0.12, 1, 10 and 100. We simulate 768 continuously positioned scatterers per tile with a 1.5-cycle pulse, noise variance 0.01 and all 14 acquisition geometries. This control shares the single-scattering physics with the estimator.
+
+**Native RF.** The same 336 tiles comprise eight UNC-liver simulations, three Stanford-murine phantoms and three Waterloo-muscle calf scans. Fixed-noise selection picks Wide in all files. With noise selection, mean predicted power relative to held-out power falls to 9.76%, 0.095% and 0.309%, respectively. Panel C reports the real part of the normalized complex inner product, averaged over files. Near-zero predictions can give NMSE near one even when their phase is uninformative. We keep sound speed fixed throughout.
+
+[Forward model](pulse_field.py) · [Pulse and operator checks](test_pulse_field.py) · [Per-tile errors and selections](results/continuous/pulse_field.json)
+
+After preparing the native RF files below, run
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python pulse_field.py
+python -m unittest test_pulse_field
+```
+
 ## Can partially correlated reflectivity prevent spurious delays?
 
 **The main gain in native RF prediction comes from shrinking the signal toward zero.** On 13 of 14 files the marginal likelihood chooses the largest noise level. The fitted correlation is difficult to interpret when so little coherent power remains.
