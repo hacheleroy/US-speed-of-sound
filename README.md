@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does a learned spectral prior recover speed on recorded echoes?
+
+**The fitted prior raises local Fisher information by a factor of 1.22–2.16 relative to independent bands. It fails to recover known phase perturbations on the held-out RF.** Sharing spectral coefficients improves the internal sensitivity of the model, with little benefit for predicting hidden emissions.
+
+![Log gains on held-out emissions, model Fisher information and response to speed perturbations](results/continuous/frequency_prior.png)
+
+| Four emissions | Diagonal Fisher | Learned Fisher | Log gain, diagonal → learned | Matched response | Recorded response |
+|---|---:|---:|---:|---:|---:|
+| UNC liver | 7.02 | 15.15 | 0.00898 → 0.00844 | 0.008 | −0.063 |
+| Stanford murine | 218.21 | 266.13 | 0.02688 → 0.02643 | 0.220 | −0.134 |
+| Waterloo muscle | 13.69 | 27.50 | 0.00463 → 0.00562 | 0.041 | −0.026 |
+
+**Prior.** Hold out one entire file at a time within each dataset. At each of 39 sites, draw a three-band circular complex Gaussian reflectivity vector with covariance Q. Sites are independent. Propagate through the local Born operator, then add independent band-specific noise. Estimate Q by a complex Cholesky factor and noise variances by marginal likelihood on normalized, nominally focused training fields. The two controls keep fitted band powers and noise fixed. Diagonal deletes cross-band correlations. Locked imposes perfect in-phase correlation. Fold-averaged fitted coherence magnitudes are 0.964, 0.940 and 0.902. Fitted signal variances are small relative to noise.
+
+**Prediction and information.** The first two emissions set each test scale. Predict the other two by Gaussian conditioning. Log gains are relative to normalized white noise in nats per complex sample. Learned normalized mean squared errors are 1.0006, 1.0025 and 1.0004. We also evaluate a separate covariance Fisher calculation using two or all four emissions. For covariance K and phase Jacobian J, the proper complex Fisher matrix is Jᵀ 2[Re(K⁻¹ ⊙ Kᵀ) − I] J. Sum the regional contributions before eliminating the four shared delay coefficients. Report the mean speed diagonal in units of 10⁻⁶ s²/m². This is a marginal covariance model. The previous known-field calibration experiment used a different likelihood and signal scale.
+
+**Response.** Apply phase rotations corresponding to ±5 m/s to the same fields, refit 24 speeds and the shared screen from a common nominal start, then divide the difference by 10 m/s. A value of one means full recovery. Use the existing 40 m/s and 10 ns regularization scales. The matched control uses 16 draws from each fitted prior, with the same noise realization in each pair. The recorded control uses all 336 regions across the 14 files. Its negative mean slopes indicate failed recovery. At ±40 m/s the slopes remain near zero. These are imposed linearized phase changes. No reference tissue speed enters the fit.
+
+[Code](frequency_prior.py) · [Tests](test_frequency_prior.py) · [Complex priors, held-out gains, Fisher values and matched draws](results/continuous/frequency_prior.json)
+
+Reuse the native field tiles and file list of the preceding information experiment.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python frequency_prior.py
+python -m unittest test_frequency_prior
+```
+
 ## How much speed information survives unknown reflectivity?
 
 **With four emissions, an unknown layer shared by three frequency bands preserves 1.22–1.68% of the speed information available with known scatterers.** Independent unconstrained coefficients per band absorb essentially the entire local phase perturbation in this model.
