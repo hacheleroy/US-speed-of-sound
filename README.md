@@ -8,6 +8,38 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does joint inference agree with an independent transmission measurement?
+
+**On three Waterloo calf recordings, marginalizing aperture scale and reflectivity power gives a mean absolute error of 32.79 m/s versus 36.11 m/s for a constant 1540.** Only W13 improves over the constant. The transmission path differs from the pulse-echo paths, and the intervals are wide.
+
+![Waterloo transmission comparisons, joint speed and aperture posterior for W13, and errors by dataset](results/continuous/joint_reference.png)
+
+| Recording | Through transmission | Joint mean | Central 80% interval | Effective aperture scale |
+|---|---:|---:|---:|---:|
+| W10 | 1568.38 | 1535.11 | 1440–1630 | 1.0002 |
+| W13 | 1582.52 | 1564.02 | 1460–1630 | 0.9959 |
+| W15 | 1577.44 | 1530.82 | 1480–1580 | 1.0002 |
+
+**Data and reference.** Use the first two emissions and eight receivers at each of 24 regions, in three bands. Use the same normalized fields as the preceding experiments. Score Waterloo against the scalar through-transmission field in each acquisition. For eight UNC Fullwave simulations compare to the file mean of 24 radial harmonic speeds derived from stored maps. The first map row extends back from 5 mm by assumption. Neither reference enters the likelihood. The two datasets have different targets. Stanford files are excluded because they lack a verified acquisition-specific measurement here.
+
+**Joint law.** Share one effective speed and one lateral aperture stretch across regions in a file. Move the focus along the local normal with speed to follow nominal echo time. Scale receiver positions and synthetic transmit origins tangentially about the tile centre, preserving plane-wave steering slowness. For each band draw independent complex Gaussian reflectivities at 17 lateral sites and three axial offsets. Integrate them out using covariance (1−α)I + αAAᴴ, with A the phase propagation matrix normalized by √51. Integrate the power fraction independently per region over 1%, 5% and 20%. The effective stretch ranges from 0.96 to 1.04 with a Gaussian prior of scale 0.02 about one. Speed ranges from 1380 to 1660 m/s with a Gaussian prior centred at 1540 m/s and scale 60 m/s.
+
+| File-level MAE (m/s) | Constant | Fixed | Geometry | Joint | Flat speed prior |
+|---|---:|---:|---:|---:|---:|
+| Waterloo | 36.11 | 37.02 | 38.45 | 32.79 | 59.30 |
+| UNC simulations | 100.49 | 92.44 | 91.23 | 93.70 | 75.88 |
+
+Fixed holds stretch at one and power at 5%. Geometry integrates stretch only. Ray in panel A is the previous travel-time comparator with its own speed grid and prior. Joint's independent tile estimates on UNC give 98.34 m/s MAE. In a separate matched simulation using 12 draws per setting, the Waterloo geometry yields mean estimates of 1520 and 1535 m/s for inputs of 1440 and 1580 m/s with stretches of 0.98 and 1.02. Both estimated stretches are near 1.001. The data weakly constrain these parameters even within the model. The scalar estimates do not establish local speed recovery.
+
+[Code](joint_reference.py) · [Tests](test_joint_reference.py) · [Joint probabilities, nuisance estimates and independent references](results/continuous/joint_reference.json)
+
+Reuse the native field tiles and archived wave-field controls below.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python joint_reference.py
+python -m unittest test_joint_reference
+```
+
 ## Does wave propagation improve the reflection distribution?
 
 **A travel-time rotation gives a higher mean conditional log score than angular-spectrum transport in all three datasets.** The wave model improves slightly on a fixed field for UNC and Waterloo but loses ground on Stanford. The inferred speed remains sensitive to how a perturbation is imposed.
