@@ -8,6 +8,36 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can RF adaptation preserve speed information?
+
+**At a fixed delay the learned speed statistic can be preserved exactly while adapting RF prediction.** On Stanford phantoms the average missing-channel NMSE drops from 1.810 to 1.018 at full adaptation. Unknown delay changes the result because the relative evidence for different delays can still move.
+
+![Simulated speed error at known and unknown delay and held-out experimental RF prediction](results/continuous/protected_scores.png)
+
+| Adaptation | Weight | Known-delay RMSE | Unknown-delay RMSE | Stanford NMSE | Stanford NLL |
+|---|---:|---:|---:|---:|---:|
+| Source | 0 | 15.58 | 15.44 | 1.810 | 13.80 |
+| Free | .5 | 14.70 | 14.72 | 1.363 | 10.07 |
+| Protected | .5 | 15.58 | 15.51 | 1.381 | 10.06 |
+| Free | .9 | 13.40 | 13.62 | 1.085 | 11.63 |
+| Protected | .9 | 15.58 | 15.41 | 1.108 | 11.50 |
+| Free | 1 | 13.85 | 14.98 | .986 | 15.53 |
+| Protected | 1 | 15.58 | 16.03 | 1.018 | 14.99 |
+| Frozen observed law | 1 | 15.58 | 15.44 | 1.218 | 15.68 |
+
+**Representation.** Learn the 16-mode forward map B and residual covariance C below. For observed entries o, form W by solving Coo W = Boᵀ and padding the hidden rows with zeros. At a fixed delay, centered RF times W and the Fisher matrix Bo Wo determine all Gaussian log likelihood ratios for speed. Use the residual projection P = I − W(WᵀCW)⁻¹WᵀC. Project the experimental mean update on the right by P and the covariance update by Pᵀ and P. Because PW = 0, the statistic and Fisher matrix are unchanged. The relative matrix discrepancy stays below 1e−8. This guarantee concerns the learned likelihood.
+
+**Delay control.** The 21 delay weights still respond to nuisance variation. In a separate control, freeze the observed likelihood completely and adapt only the conditional law of hidden channels given observations, delay and speed. This preserves even the delay mixture. Unconstrained adaptation at .9 gives the lowest simulated mean error in this sweep. Preserving information in a misspecified model need not improve reconstruction.
+
+**Scope.** RMSE in m/s reuses the 64 simulated test maps at two contrasts, averaged over three adaptation fits. Each fit uses unlabeled tiles from two Stanford phantoms and scores the third. NLL is in nats per hidden complex entry. Lower experimental RF error does not validate local speed on the phantoms.
+
+[All fold-level scores and information changes](results/continuous/protected_scores.json). Reuse the full-wave and native Stanford caches below (Ali et al., Open-H-RF, CC BY 4.0).
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_protected_scores
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python protected_scores.py support_cache
+```
+
 ## Can a speed-conditioned likelihood transfer to Stanford RF?
 
 **On full-wave simulations the likelihood favors the correct speed field in 119 of 128 paired comparisons.** On Stanford RF, adapting the residual distribution improves missing-channel prediction. Removing the speed term gives nearly the same result. We cannot infer experimental map accuracy from this gain.
