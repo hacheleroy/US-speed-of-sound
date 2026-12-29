@@ -8,6 +8,36 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## How much speed information survives uncertain reflectivity?
+
+**Without spatial observations of the map, the learned prior is less accurate than the white control.** With 98 exact local averages, the correlated prior gives much better speed probabilities than white reflectivity. Those averages are privileged simulation data.
+
+![Log scores and speed errors under white and learned Gaussian priors as local means are revealed](results/continuous/wave_prior.png)
+
+| Reflectivity constraint | Bits at 2% | MAE at 2% | Bits at 15% | MAE at 15% |
+|---|---:|---:|---:|---:|
+| Uniform speed reference | 0.00 | 24.00 | 0.00 | 24.00 |
+| White, no map data | 1.17 | 5.99 | −0.33 | 13.25 |
+| Learned, no map data | 0.41 | 8.91 | −0.44 | 14.70 |
+| Learned + 32 means | 0.78 | 7.62 | −0.22 | 13.36 |
+| Learned + 72 means | 0.62 | 5.93 | −0.37 | 8.97 |
+| White + 98 means | −1.20 | 4.72 | −4.34 | 7.48 |
+| Learned + 98 means | 2.20 | 0.91 | 1.74 | 2.33 |
+| Known map | 2.32 | <0.01 | 2.32 | <0.01 |
+
+**Split and physics.** Simulate 40 new maps with the independent 2D acoustic solver below, at both contrasts. Use seeds 5500–5519 to fit the model and 5520–5539 only for evaluation. Each split has four maps per speed from 1500 to 1580 m/s in 20 m/s increments. A known 100 m/s lens is present throughout. For each contrast, regress a complex gain per band on the training wave fields and estimate residual variance per quadrature. Gains remain fixed at inference. The new likelihood retains absolute phase across frequencies, so its errors are not directly comparable to the profiled inversion below.
+
+**Prior and conditioning.** Estimate map standard deviation (0.153) and Gaussian smoothing width (0.180 mm) from training contrast maps. Propagate this real Gaussian field jointly across all three frequencies using one straight-path Born operator. Compare independent pixels at the same marginal scale. Integrate the conditional Gaussian analytically after revealing exact means over 0, 8, 32, 50, 72, 98 or 128 blocks in a 43 × 73 pixel crop. The partitions are not nested. Grid alignment can affect this curve.
+
+**Reading the scores.** MAE is the mean absolute error of posterior mean speed in m/s. Bits average log2 of five times posterior mass at the correct candidate. This is a predictive log score relative to a uniform speed prior, bounded above by log2(5). Negative values indicate worse log prediction than uniform. The score is not a direct measurement of mutual information. The coarse on-grid, noise-free speed task saturates with dense map data. No experimental reflector measurements are assumed available.
+
+[Per-map log probabilities, speed errors and fit parameters](results/continuous/wave_prior.json). Use g++ with C++17 and the existing Python dependencies.
+
+```bash
+python -m unittest test_wave_prior test_independent_wave
+OPENBLAS_NUM_THREADS=1 python wave_prior.py
+```
+
 ## How far does the inverse model depart from a full acoustic wave simulation?
 
 **At weak contrast the known reflector map gives a speed error below one grid step on average. The previous type of unknown-reflectivity likelihood misses by 47.8 m/s.** Both estimators receive the lens geometry and peak. They also differ in their forward kernels and amplitude assumptions, so the gap cannot be attributed to map knowledge alone.
