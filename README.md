@@ -8,6 +8,32 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a continuous reflectivity prior identify a localized speed perturbation?
+
+**The continuous model identifies all 10 previously unseen two-cluster cases at both contrasts.** On the full 30-map test, it improves reflectivity relative to pooled power. A difference in local speed error remains uncertain.
+
+![Map error, five-state classification and speed error in the lens region](results/continuous/local_lens.png)
+
+| Reflectivity model | Relative map error | Lens state correct | Local speed RMSE (m/s) | Log score vs uniform (bits) |
+|---|---:|---:|---:|---:|
+| Pooled power | .916 / .916 | 29 / 27 | 1.90 / 5.73 | 1.72 / 1.30 |
+| Discrete templates | .810 / .828 | 28 / 25 | 2.36 / 8.60 | 1.41 / .64 |
+| Continuous power | .807 / .812 | 30 / 27 | .12 / 4.90 | 2.32 / 2.09 |
+| Known map | — | 30 / 30 | <.01 / <.01 | 2.32 / 2.32 |
+
+**New full-wave experiment.** Each entry gives 2% / 15% squared-slowness contrast. Keep paired maps together. Fix the background at 1540 m/s. Five equiprobable possibilities include no anomaly or a Gaussian lens of either sign (±100 m/s) centered at x = ±1.35 mm and z = 2.55 mm, with lateral and axial standard deviations of 1.05 and 0.65 mm. Simulate all 80 scatterer maps anew and subtract the matching scatterer-free field. This privileged step removes direct lens echoes. Inference uses four emissions, eight receivers and three frequencies with a separate straight-path Born operator. Lens shape and contrast level are known. This is a finite identification test with no added noise. The previous uniform-speed benchmark below addresses a different target.
+
+**Generative model.** Learn eight Gaussian principal coordinates of smoothed log power from 50 single-cluster maps. Normalize each decoded field to mean training energy and blend in 20% pooled power. Draw signed reflectivity by modulating a correlated Gaussian field with this RMS. Marginalize it analytically conditional on power and integrate the latent coordinates with 128 scrambled Sobol points. Use a single calibration for all priors at each contrast. Test on 20 new single clusters and 10 previously unseen two-cluster geometries. On those ten, discrete templates identify 8 / 7 states and pooling identifies 9 / 9.
+
+**Limits.** Average each map's RMSE of the posterior mean in x = [−4,4], z = [1,4] mm. For continuous minus pooled, paired 95% bootstrap intervals span [−5.12,.07] / [−3.79,2.04] m/s. For relative map error they are [−.161,−.061] / [−.154,−.060] (10,000 resamples of 30 maps, seed 61). At high contrast, 32, 64 and 128 draws give 6.60, 5.62 and 4.90 m/s. The last two posterior distributions differ by .048 mean total variation. Numerical convergence remains uncertain.
+
+[Per-map probabilities and quadrature checks](results/continuous/local_lens.json). Requires g++ and the CPU dependencies.
+
+```bash
+python -m unittest test_local_lens
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python local_lens.py support_cache
+```
+
 ## What if B-mode and RF use exactly the same data?
 
 **Spatial templates improve signed reflectivity. The pooled reference retains the lowest mean speed error.** We focus the same 96 complex measurements used in the likelihood, with four emissions, eight receivers and three frequencies. The B-mode image is a deterministic function of those measurements and supplies no independent evidence.
