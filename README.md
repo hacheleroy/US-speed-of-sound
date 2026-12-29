@@ -8,6 +8,35 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a learned covariance protect speed estimates across media?
+
+**The cross-fitted precision reduces mean simulated map RMSE from 15.44 to 13.64 m/s. Simple 25% isotropic shrinkage reaches 13.80 m/s and predicts missing Stanford RF best.** The efficiency objective favors different models when evaluated on familiar and unfamiliar covariance structures.
+
+![Minimum mean efficiency in three groups, simulation RMSE by map type and masked RF likelihood on Stanford phantoms](results/continuous/robust_precision.png)
+
+| Precision | Worst simulated test efficiency ↑ | Worst RF proxy ↑ | Map RMSE (m/s) ↓ | Stanford NLL ↓ |
+|---|---:|---:|---:|---:|
+| Source | 25.76% | 28.97% | 15.44 | 13.80 |
+| White25 | 26.35% | **41.19%** | 13.80 | **13.09** |
+| Equal mix | 27.63% | 34.76% | 14.27 | 13.46 |
+| Robust | 26.61% | 31.59% | 13.93 | 13.48 |
+| Cross-fit | **28.18%** | 38.52% | **13.64** | 13.32 |
+
+**Learning.** Keep the forward map from 128 full-wave training media fixed. Mix four inverse covariances with nonnegative weights summing to one. The candidates invert the source, 25% isotropic shrinkage, 50% shrinkage toward independent traces, and a 50% blend with residual covariance on 32 calibration maps. Match trace after inversion. Using the local score comparison below, maximize the minimum across environments of the average of 16 efficiency eigenvalues after eliminating 11 timing parameters. Precompute score sensitivities and all cross-covariances. Solve the constrained problem from the simplex center and vertices.
+
+**Overfitting check.** The first fit reaches 73.38% worst mean efficiency on the four fitting laws. A secondary fit splits the 32 calibration maps into halves, builds the fourth candidate from one half and evaluates on the other, then reverses the halves. Keep both contrasts and all draws for each map together. Rebuild that candidate with all 32 maps after fitting. The resulting precision weights are .157, .163, .608 and .073 (rounded). Neither optimization uses test or experimental data.
+
+**Evaluation.** The simulated test laws use 50% isotropic replacement and separate blends with residuals from unseen single and double inclusions. The three RF proxies mix source covariance equally with trace-matched covariance from 24 unlabeled tiles per Stanford phantom. These proxies include reflectivity and possible speed variation. The local efficiency calculation assumes optimal centering. Actual prediction uses the earlier common-delay mixture and preserves the conditional hidden RF law given observed RF and speed. NLL is in nats per hidden complex value. No independent experimental speed labels are available.
+
+**Map errors.** On 64 test maps at two contrasts, cross-fitting improves 56/64 map averages against source. The mean paired RMSE difference is −1.81 m/s (95% bootstrap −2.28 to −1.35). Against White25 it is −.16 (−.44 to +.12). Average contrasts first and resample 64 maps 10,000 times with NumPy seed 71. The cross-fit variant was explored after the first fit on this benchmark.
+
+[Weights, spectra, map and tile scores](results/continuous/robust_precision.json). Reuse the simulation and Stanford caches below (Ali et al., Open-H-RF, CC BY 4.0).
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_robust_precision
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python robust_precision.py support_cache
+```
+
 ## Are timing signatures robust to covariance error?
 
 **At 25% isotropic covariance replacement, the matched model retains 99.97% of its speed information after eliminating timing. The original score statistics reach only 65.39% efficiency under that same perturbation.** Stanford reciprocal measurements show a small native timing effect with no consistent predictive gain.
