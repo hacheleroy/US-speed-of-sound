@@ -8,6 +8,39 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Are timing signatures robust to covariance error?
+
+**At 25% isotropic covariance replacement, the matched model retains 99.97% of its speed information after eliminating timing. The original score statistics reach only 65.39% efficiency under that same perturbation.** Stanford reciprocal measurements show a small native timing effect with no consistent predictive gain.
+
+![Mean and worst information ratios, apparent differential delays by element and held-out reciprocal RF improvement](results/continuous/timing_robustness.png)
+
+| Isotropic replacement | Matched retention | Original score efficiency | Worst efficiency |
+|---|---:|---:|---:|
+| 0% | 99.976% | 100% | 100% |
+| 10% | 99.975% | 86.50% | 83.49% |
+| 25% | 99.967% | 65.39% | 59.47% |
+| 50% | 99.935% | 42.90% | 34.85% |
+| 100% | 95.744% | 7.20% | .14% |
+
+**Two denominators.** Mix the learned full-wave residual covariance with isotropic noise of equal trace and rotate the remaining structured part with the 11 timing coordinates. Compare efficient speed information to known timing within each perturbed law. Separately, retain the original linear and quadratic scores. Compute the derivative S of their expectations and covariance V under the perturbed Gaussian. Compare the timing Schur complement of Sᵀ V⁻¹ S to that of the perturbed Fisher matrix. This is a local, optimally centered score comparison. The replacement fraction is a stress parameter with no measured correspondence to the phantom data.
+
+**Reciprocal RF.** On the first synthetic aperture of each Stanford phantom, compare 4,308 reciprocal pairs up to 24 pitches apart. Use four depth windows at 10–25 mm and 12 frequencies from 1.5 to 7 MHz. Under reciprocity the phase difference for pair i,j contains −2π f (dᵢ − dⱼ), with d the transmit minus receive delay. Fit zero-mean element offsets from weighted principal cross phases at alternating frequencies on two files. Test the six unused frequencies on the third file. Only differential delays are accessible. Phase wrapping and violations of reciprocity can bias the fit.
+
+| Excluded file | Fitted delay SD (ns) | Delay-only RF error reduction | Within-file depth transfer | Injected delay RMSE (ns) |
+|---|---:|---:|---:|---:|
+| ATS | .874 | +.028% | −.279% | .265 |
+| S4 | 1.203 | −.010% | −.122% | .275 |
+| S5 | .941 | +.009% | −.170% | .298 |
+
+**Checks.** Error is normalized squared reciprocal mismatch relative to zero correction. Constant phase and phase plus slope both worsen cross-file predictions on all three files. Within each file, exchange the 10/20 and 15/25 mm depth groups while holding out frequencies. Inject 20 synthetic 5 ns RMS element patterns into training cross spectra per fold and score the fitted change from the original solution. This positive control validates recovery of an added ramp. Neither native delay accuracy nor experimental speed is known.
+
+[Information spectra, depth and frequency scores and fitted delays](results/continuous/timing_robustness.json). Reuse the Stanford and simulation caches below (Ali et al., Open-H-RF, CC BY 4.0).
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_timing_robustness
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python timing_robustness.py support_cache
+```
+
 ## How much speed information survives uncertain channel timing?
 
 **In the fitted Gaussian RF model the weakest speed direction retains 99.89% of its local information when timing rotates the covariance. Holding covariance fixed reduces this to 86.62%.** This difference makes the assumed covariance a key experimental uncertainty.
