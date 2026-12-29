@@ -8,6 +8,31 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can RF-conditioned speed maps resolve a local perturbation?
+
+**Global error improves slightly on the held-out curved array, but local intervals remain too narrow.** At bandwidth .5 the nominal 90% interval contains the true +60 m/s change in 9 of 12 contrasts and in both contrasts on 3 of 6 backgrounds. Calibration on a linear array covers all six backgrounds at the cost of nearly tripling mean interval width.
+
+![Map RMSE, joint coverage before and after calibration, and marginal-product intervals on the excluded array. Dots show posterior means and the dashed line is the true change.](results/continuous/map_posterior.png)
+
+| Prior bandwidth | Unseen RMSE (m/s) | Masked NLL | Local CRPS (m/s) | Both covered | Width before → after (m/s) |
+|---|---:|---:|---:|---:|---:|
+| 1 (Gaussian) | 15.18 | 1.2732 | 29.22 | 1/6 | 80.9 → 226.5 |
+| .8 | 15.08 | 1.2732 | 28.32 | 1/6 | 80.2 → 221.5 |
+| .5 | 15.01 | 1.2764 | 23.62 | 3/6 | 75.9 → 212.2 |
+
+**Generative model.** Encode 64 training maps in the 16 standardized speed modes of the geometry-conditioned forward benchmark below. Give each code z an equally weighted Gaussian component with center √(1−h²) z and covariance h² I. This preserves the first two moments. Condition each component on the observed RF channels using the learned full-wave linear likelihood and shared residual covariance. Marginalize the 21 common delays and all components by their evidence. Draw a component and delay jointly, sample the conditional Gaussian and decode linearly to a 25×65 map. The model enforces consistency through a surrogate likelihood and cannot represent variations outside its basis. Hidden channels enter only the predictive score in nats per complex value.
+
+**Test.** On 64 other maps with two contrasts per array, the .5 minus Gaussian RMSE difference is −.17 m/s (95% paired bootstrap −.42 to +.09, mean contrasts first, 10,000 resamples, NumPy seed 75). On three Stanford phantoms (Ali et al., Open-H-RF, CC BY 4.0) masked NLL changes from 2.544 to 2.541. These are experimental RF checks without local speed labels.
+
+**Intervals.** Use the six paired test backgrounds from the local sensitivity study below. Project the difference of 4,096 independent draws from each sign onto the known unit-peak perturbation template for scoring only. The product of marginal posteriors ignores shared nuisance correlations. Report central 90% intervals and the empirical continuous ranked probability score. Calibrate separately for each h on 32 additional linear-array backgrounds (indices 64–95, 64 new full-wave simulations), reusing the six template locations. Expand each end by the 30th smallest of 32 distances from truth to interval, taking the worse contrast per background. At h=.5 this adds 68.15 m/s per side. The two-contrast criterion is stricter than marginal coverage. Neither transfer between arrays nor coverage at other perturbation amplitudes is guaranteed.
+
+[Per-map errors, masked scores and local rows in lower, mean, upper, CRPS order](results/continuous/map_posterior.json). Reuse the full-wave and Stanford caches below.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_map_posterior
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python map_posterior.py support_cache
+```
+
 ## Does preserving local sensitivity improve speed inversion?
 
 **On a curved array excluded from fitting, the sensitivity objective improves prediction of the RF change in all six paired media. The joint model without that penalty recovers the local speed change more accurately.** Global speed RMSE on this array falls from 15.18 to 15.00 m/s with the penalty, with appreciable uncertainty.

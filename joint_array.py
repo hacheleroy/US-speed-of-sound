@@ -43,8 +43,8 @@ def local(x, z, i):
     return 30 * np.exp(-0.5 * (((x - cx) / 0.68) ** 2 + ((z - cz) / 0.43) ** 2))
 
 
-def pulse(solver, j, label, sign):
-    i = 28 + j if j < 8 else 160 + j
+def pulse(solver, j, label, sign, *, background=None):
+    i = (28 + j if j < 8 else 160 + j) if background is None else background
     tx, rx = [geometry(a, label) for a in (TX, RX)]
     gated = True
     h = STEP
