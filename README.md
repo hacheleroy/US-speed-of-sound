@@ -8,6 +8,34 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does preserving local sensitivity improve speed inversion?
+
+**On a curved array excluded from fitting, the sensitivity objective improves prediction of the RF change in all six paired media. The joint model without that penalty recovers the local speed change more accurately.** Global speed RMSE on this array falls from 15.18 to 15.00 m/s with the penalty, with appreciable uncertainty.
+
+![Global map error and normalized squared errors for matched RF and speed differences. Dashed lines indicate predicting no change.](results/continuous/joint_array.png)
+
+| Training and evaluation | Map RMSE (m/s) | RF difference NMSE | Speed difference NMSE |
+|---|---:|---:|---:|
+| Forward, familiar | 14.42 | .670 | .614 |
+| Joint, familiar | 15.43 | .716 | .472 |
+| Sensitive, familiar | 14.87 | .587 | .457 |
+| Forward, unseen | 15.18 | .689 | 1.007 |
+| Joint, unseen | 15.37 | .703 | .686 |
+| Sensitive, unseen | 15.00 | .634 | .859 |
+
+**Matched perturbations.** Run 124 extra full-wave simulations with local Gaussian speed changes of opposite signs (±30 m/s peak, .68 and .43 mm standard deviations). For training, use eight locations on eight backgrounds per familiar array. For testing, use six other locations on six backgrounds from the held-out map set on all five arrays. Backgrounds, reflectivity, delays, channel responses and standardized noise draws match within each pair. Noise amplitude follows signal power. Each simulation supplies two contrasts. Evaluate the difference between the two reconstructions against the known map difference. An NMSE of one corresponds to predicting no change.
+
+**Training.** Start with the four geometry-dependent operators below and retain their mean offsets, 16-mode speed basis and shared covariance. Update the RF sensitivities through the exact Gaussian inverse at the known training delay. Joint minimizes normalized RF and map losses plus .15 times relative squared parameter change. Sensitive adds .5 times the sum of normalized RF and speed difference losses. Use 90 Adam steps. At inference integrate the unknown common delay over the original 21-point grid. Tests check the inverse gradient and reproduce all Forward baseline errors.
+
+**Transfer.** On the unseen array, Sensitive minus Forward map RMSE is −.18 m/s (95% paired bootstrap −.68 to +.34). Average both contrasts before resampling the 64 test maps 10,000 times with NumPy seed 74. Relative to Joint, Sensitive recovers the local speed change better on just two of six unseen backgrounds. Across the four familiar arrays it improves local recovery but loses global accuracy relative to Forward. The three Stanford phantoms at .2 mm pitch give masked scores of 2.544, 2.555 and 2.550 nats per hidden complex value respectively. These RF scores cannot validate experimental speed sensitivity.
+
+[Training histories, per-map and paired responses, masked scores](results/continuous/joint_array.json). Reuse the full-wave and Stanford caches below (Ali et al., Open-H-RF, CC BY 4.0). The additional paired simulations are cached separately.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_joint_array
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python joint_array.py support_cache
+```
+
 ## Can a forward model use the probe geometry?
 
 **On 64 new full-wave media, geometry conditioning reduces speed RMSE relative to pooled training on all four familiar arrays. On an unseen curved array it improves RF prediction but increases speed RMSE from 14.84 to 15.18 m/s.** The effect of geometry depends on the array excluded from training.
