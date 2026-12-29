@@ -8,6 +8,30 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## How far does the inverse model depart from a full acoustic wave simulation?
+
+**At weak contrast the known reflector map gives a speed error below one grid step on average. The previous type of unknown-reflectivity likelihood misses by 47.8 m/s.** Both estimators receive the lens geometry and peak. They also differ in their forward kernels and amplitude assumptions, so the gap cannot be attributed to map knowledge alone.
+
+![Known reflector and lens maps, field discrepancy and example speed profiles](results/continuous/independent_wave.png)
+
+| Peak squared-slowness perturbation | Grid tangent error | Straight-path error | Known map MAE | Marginal model MAE |
+|---|---:|---:|---:|---:|
+| 2% | 1.90% | 6.21% | 0.28 m/s | 47.78 m/s |
+| 15% | 13.91% | 14.03% | 6.94 m/s | 56.67 m/s |
+
+**Independent data.** A constant-density 2D acoustic time solver uses fourth-order spatial differences, second-order time stepping and an absorbing edge layer. Generate speed (c + peak × lens)/sqrt(1 + contrast × q) for three signed maps q of 15 inclusions, three background speeds (1500, 1540, 1580 m/s), lens peaks of 0 or 100 m/s and two contrasts. Subtract the corresponding background traces. Use four point sources, eight receivers, a 1 MHz Ricker pulse and three bands (0.75, 1, 1.25 MHz). These are 36 noise-free synthetic cases with known scalar scattering contrast. Density, attenuation and out-of-plane scattering remain unmodelled.
+
+**Two checks.** Compare the nonlinear scattered field to the derivative on the same grid using relative L2 error. Separately fit one complex gain per band for the straight-path Born prediction using 2D Green functions and report the root mean square of band-relative errors. These residuals have different normalizations and do not add. At 2% the straight-path mismatch rises from 5.20% to 7.23% with the lens. Halving grid spacing from 0.10 to 0.05 mm reduces those errors on one map at 1540 m/s from 5.03% to 3.92% and 6.65% to 5.92%. All four repeated speed estimates stay unchanged. Discretization contributes to the residual.
+
+**Inversion.** Search 1440 to 1680 m/s every 5 m/s. Minimize the profiled residual with known q or maximize a phase-based Gaussian likelihood integrated over 51 independent complex scattering sites and three signal fractions. The table gives mean absolute error in background speed. The true speeds lie on the search grid. This does not establish local speed recovery from measured signals.
+
+[Profiles, estimates and refinement runs](results/continuous/independent_wave.json). A C++17 compiler (g++) is required. The executable code builds in a temporary directory.
+
+```bash
+python -m unittest test_independent_wave
+python independent_wave.py
+```
+
 ## Can a learned correction make information predict speed accuracy?
 
 **Across 24 Waterloo masks the rank correlation between expected information and transmission error moves from +0.340 to +0.282.** A useful ranking would associate larger information with *smaller* error. The correction slightly improves the mean log score of the recorded matrices, but the design rule still selects the same receivers and emissions.
