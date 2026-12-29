@@ -8,6 +8,36 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can RF observations select a covariance that transfers across probes?
+
+**A fixed mixture beats the RF-conditioned mixture for speed reconstruction on all three simulated arrays. On Stanford phantom RF, shuffling the adaptive weights across tiles preserves the apparent improvement.** The most reliable gain comes from covariance regularization.
+
+![Mean map RMSE by reflectivity contrast and simulated geometry, then masked RF scores at three effective pitches](results/continuous/adaptive_rf.png)
+
+| Covariance policy | Linear | Narrow | Convex | Masked Stanford NLL |
+|---|---:|---:|---:|---:|
+| Source | 15.44 | 19.85 | 22.21 | 13.8995 |
+| 60% isotropic shrinkage | 13.32 | 16.29 | 18.87 | 2.4791 |
+| Fixed mixture | 13.33 | 16.26 | 18.96 | 2.3221 |
+| Shuffled weights | 13.64 | 16.71 | 19.37 | 2.3190 |
+| Adaptive mixture | 13.59 | 16.82 | 19.30 | 2.3191 |
+| Hard selection | 14.07 | 16.94 | 19.49 | 2.4725 |
+
+**Learning.** Fit a shared forward mean and seven residual covariance experts on 128 linear-array full-wave maps. Use the pooled law, two contrast-specific estimates shrunk 35% toward the pooled law, and 10%, 25%, 60% and 100% shrinkage toward an isotropic law. Apply shrinkage to the entire RF vector, including masked channels. This changes their conditional distribution compared with the observed-only update below.
+
+A softmax gate uses only observed RF spectral power, dispersion, frequency coherence and spatial coherence. On 32 separate maps with two contrasts and six instrument draws, minimize map mean squared error plus 0.25 times the squared coefficient norm. Compare with an intercept-only fit, a hard choice of one covariance, and 100 permutations of the gate within each test set. Soft prediction mixes conditional distributions, including between-component uncertainty. Score the joint masked block by log-sum-exp over experts after integrating timing. No test-time fitting.
+
+**Frozen geometry transfer.** Re-simulate the same 64 unseen maps at both contrasts with matched instrument perturbations. Change the 1 mm receive pitch to 0.75 mm on a narrow array or 1.25 mm projected onto a convex arc of radius 12 mm. Move transmitters as well, round positions to the 0.125 mm mesh and adjust the direct-arrival gate. The inference model keeps its original geometry. Mean paired map RMSE increases for adaptive versus fixed by .26, .56 and .34 m/s (95% paired bootstrap intervals [.04, .51], [.26, .85] and [.10, .60]). Average contrasts first, then resample maps 10,000 times with NumPy seed 72.
+
+**Measured RF.** Extract 24 tiles per Stanford phantom (SATS, S4, S5) at each effective pitch of .2, .4 and .6 mm. These virtual apertures subsample the same L12-3v probe. Adaptive scores are 2.3017, 2.3504 and 2.3053 nats per hidden complex value. Shuffling yields 2.3015, 2.3503 and 2.3051. The isotropic expert alone averages 2.3113 but reconstructs simulated speeds less accurately than the fixed mixture. There is no independent experimental speed label or second physical probe in this comparison.
+
+[Gate parameters, individual weights, map and tile scores](results/continuous/adaptive_rf.json). Reuse the full-wave and Stanford caches below (Ali et al., Open-H-RF, CC BY 4.0).
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_adaptive_rf
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python adaptive_rf.py support_cache
+```
+
 ## Can a learned covariance protect speed estimates across media?
 
 **The cross-fitted precision reduces mean simulated map RMSE from 15.44 to 13.64 m/s. Simple 25% isotropic shrinkage reaches 13.80 m/s and predicts missing Stanford RF best.** The efficiency objective favors different models when evaluated on familiar and unfamiliar covariance structures.
