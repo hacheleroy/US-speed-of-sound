@@ -8,6 +8,32 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a speed-conditioned likelihood transfer to Stanford RF?
+
+**On full-wave simulations the likelihood favors the correct speed field in 119 of 128 paired comparisons.** On Stanford RF, adapting the residual distribution improves missing-channel prediction. Removing the speed term gives nearly the same result. We cannot infer experimental map accuracy from this gain.
+
+![Full-wave speed error, held-out Stanford RF prediction and log scores across adaptation weights](results/continuous/speed_likelihood.png)
+
+| Experimental weight | Masked NMSE ↓ | NMSE without speed term | NLL per complex entry ↓ | NLL without speed term |
+|---:|---:|---:|---:|---:|
+| 0 | 1.810 | 1.805 | 13.80 | 14.11 |
+| .5 | 1.363 | 1.371 | 10.07 | 10.26 |
+| .9 | 1.085 | 1.089 | 11.63 | 11.73 |
+| 1 | .986 | .974 | 15.53 | 15.55 |
+
+**Forward model.** Reuse the gated full-wave simulation with random channel responses below. Fit 16 whitened principal components z of the speed offset on 128 training maps. Learn a Gaussian likelihood for aligned, RMS-normalized RF with mean m + zB and full residual covariance C from 768 augmented examples. Add an isotropic nugget of 5% of the mean residual variance. With a standard normal prior, integrating z adds B-transpose times B to C. Average over 21 possible common delays by evidence. Predict eight masked traces and infer z from the remaining 24. This is a linear Gaussian surrogate in normalized coordinates.
+
+**Simulation.** On 32 new singles and 32 doubles, each at two scattering contrasts, mean map RMSE falls from 19.66 to 13.67 and 26.81 to 17.22 m/s relative to the prior. Oracle projection gives 2.58 and 4.62 m/s. Compare delay-marginalized likelihood at the true projected map to the preceding test map cyclically at the same contrast. The contrasts share maps, so the 128 comparisons are dependent.
+
+**Unlabeled correction.** Interpolate m and C towards the mean and covariance of 48 tiles from the other two Stanford phantoms. Freeze B and evaluate all four weights on the excluded phantom at 1.4 mm span. Repeat with B set to zero. Experimental covariance can include speed variation and count it twice. Weight .5 gives the best average negative log likelihood in this sweep. Weight 1 gives the lowest average NMSE, still worse than the earlier experimental ridge (.578). These are exploratory RF comparisons on three files without independent local speed labels.
+
+[Simulation records and cross-phantom scores](results/continuous/speed_likelihood.json). Use the native Stanford caches below (Ali et al., Open-H-RF, CC BY 4.0) and the existing full-wave cache, or regenerate the simulations with a C compiler.
+
+```bash
+python -m unittest test_speed_likelihood
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python speed_likelihood.py support_cache
+```
+
 ## Does predicting missing experimental RF identify sound speed?
 
 **Small apertures support prediction on a new phantom. Speed sensitivity remains inconsistent.** With no phase injection, six of nine likelihood optima lie on the search boundary. Only phantom 5 at 4.2 mm recovers all three imposed phase settings.
