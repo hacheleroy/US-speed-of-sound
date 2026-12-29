@@ -8,6 +8,30 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does predicting missing experimental RF identify sound speed?
+
+**Small apertures support prediction on a new phantom. Speed sensitivity remains inconsistent.** With no phase injection, six of nine likelihood optima lie on the search boundary. Only phantom 5 at 4.2 mm recovers all three imposed phase settings.
+
+![Masked RF prediction, coverage and mean likelihood change after differential phase perturbations](results/continuous/masked_field.png)
+
+| Receive span | NMSE, ATS / S4 / S5 | Mean 80% disk coverage | Joint / diagonal NLL per complex entry | Unperturbed optima (m/s) |
+|---|---|---:|---:|---|
+| 1.4 mm | .770 / .480 / .485 | 77.9% | .584 / .467 | 1380 / 1380 / 1700 |
+| 4.2 mm | 1.121 / .820 / .847 | 80.6% | .999 / .891 | 1380 / 1460 / 1540 |
+| 7.0 mm | 1.461 / 1.348 / 1.329 | 81.7% | 1.436 / 1.307 | 1700 / 1390 / 1700 |
+
+**Experimental conditional sampler.** Mask eight of 32 traces at 12 frequencies, avoiding reciprocal copies. Reuse 24 tiles per file from the first synthetic-aperture frame at 10–25 mm depth with the gate below. Normalize by observed RMS. Fit complex ridge means per frequency on two phantoms and score the third. Estimate a 96-dimensional residual covariance by predicting each training file from the other, shrinking halfway to its diagonal. Mix a proper complex Gaussian with a shared inverse-gamma variance (shape 4, scale 3). Draw 64 samples per tile for the energy score. The earlier ridge mean is unchanged at 1.4 mm. The diagonal control has lower negative log likelihood at every span. Pooled coverage hides 41.9%, 95.7% and 96.0% at 1.4 mm. NMSE of one corresponds to predicting zero.
+
+**Sensitivity experiment.** Rotate the measured complex channels using the excess two-leg distance to the tile center over twice its depth and the slowness difference from 1540 m/s. Impose 1460, 1540 or 1620 m/s equivalents. Undo candidate phases from 1380 to 1700 m/s in 10 m/s steps and score the withheld traces. The figure averages the ±80 m/s NLL changes at the nominal setting. Using the same phase law in both directions can reproduce relative shifts algebraically. This probe omits refraction and changes in scattering, amplitude and arrival gates. Absolute speed requires independent validation.
+
+[Per-tile scores and complete likelihood profiles](results/continuous/masked_field.json). [Stanford-murine, Ali et al.](https://doi.org/10.25452/figshare.plus.28291988) via Open-H-RF, CC BY 4.0.
+
+```bash
+python -m unittest test_masked_field
+python -c "from native_data import acquire; [acquire(k) for k in ('SATS','S4','S5')]"
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python masked_field.py
+```
+
 ## Do separate transmitter and receiver responses transfer to measured RF?
 
 **Channel randomization improves simulated speed estimates. The frozen model fails to predict missing Stanford RF traces.** With variable responses, mean speed RMSE falls from 16.65 to 14.54 m/s and the field energy score falls from 13.02 to 11.19. Simulated RF prediction error rises slightly. On all three measured phantoms both simulated models exceed the zero-prediction NMSE of one.
