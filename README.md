@@ -8,6 +8,32 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a B-mode image locate an unfamiliar scatterer region?
+
+**The conditional prior improves signed reflectivity error on 27 of 30 test maps at each contrast. For scalar speed the lowest error comes from keeping all four RF emissions.** These simulations vary the location of the scattering region across cases.
+
+![First test map, disjoint B-mode and predicted RMS, then centroid, speed and map errors](results/continuous/moving_support.png)
+
+| Input and prior | Centroid error (mm) ↓ | Speed MAE (m/s) ↓ | Relative map error ↓ |
+|---|---:|---:|---:|
+| Two RF, pooled training RMS | 0.820 / 0.820 | 4.99 / 10.85 | 0.929 / 0.936 |
+| Two RF, conditional B-mode | **0.316 / 0.319** | 3.85 / 9.54 | **0.723 / 0.744** |
+| Two RF, wrong B-mode | 0.926 / 0.934 | 18.09 / 24.10 | 1.277 / 1.177 |
+| Four RF, pooled training RMS | 0.820 / 0.820 | **1.96 / 4.88** | 0.921 / 0.922 |
+
+**New full-wave data.** Entries give 2% / 15% squared-slowness contrast. Keep paired contrasts together. Generate 80 maps with randomly positioned and rotated clusters of signed scatterers. Train on 50 single-cluster maps. Test on 20 new single clusters and 10 two-cluster cases never seen in training. Each split balances the five background speeds. The matched background and lens are known. The signal has no added noise. The prior centroid is the center of predicted power compared with the center of squared ground-truth contrast.
+
+**Conditional distribution.** Focus the full bandwidth of emissions 2 and 4 at 1540 m/s, sum coherently, normalize the envelope and clip to 40 dB. A convolutional network fits a spatial softmax by cross-entropy against normalized squared contrast. Multiply by mean training energy and take the square root to form a spatial scale for a correlated Gaussian field. Marginalize this field in the three-band likelihood of emissions 1 and 3. For the mismatched control swap images between maps at identical speed, contrast and cluster count. Four RF uses all emissions in the likelihood without a B-mode prior.
+
+**Interpretation.** The overlap between predicted and true normalized power (Bhattacharyya coefficient) rises from 0.377 to 0.678 / 0.677. On two clusters it reaches 0.632 / 0.629. At 2% contrast, the centroid error on two clusters changes only from 0.459 to 0.446 mm because their center is near the middle of the field. For the speed MAE difference versus two RF, 95% paired bootstrap intervals span −4.38 to +2.03 and −5.97 to +3.14 m/s (10,000 resamples of 30 maps, seed 59). A speed benefit is uncertain. This test uses simulated B-mode and estimates one background speed.
+
+[Training loss, speed probabilities and per-map metrics](results/continuous/moving_support.json). Requires g++ with C++17 and PyTorch. The simulation cache is generated locally.
+
+```bash
+python -m unittest test_moving_support
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python moving_support.py support_cache
+```
+
 ## Does a neural reflectivity prior improve the physical likelihood?
 
 **Learning the spatial scale of reflectivity lowers speed error in this simulator. A simple empirical scale map with the old Gaussian kernel gives the lowest error.** Artificially shifting the learned envelope severely degrades both speed and map recovery.
