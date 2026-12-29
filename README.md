@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## What if B-mode and RF use exactly the same data?
+
+**Spatial templates improve signed reflectivity. The pooled reference retains the lowest mean speed error.** We focus the same 96 complex measurements used in the likelihood, with four emissions, eight receivers and three frequencies. The B-mode image is a deterministic function of those measurements and supplies no independent evidence.
+
+![Speed, reflectivity and sampling errors at two contrasts](results/continuous/shared_emissions.png)
+
+| Model | Speed MAE (m/s) | Relative map error | Joint total variation |
+|---|---:|---:|---:|
+| Pooled training RMS | **1.96 / 4.88** | .921 / .922 | — |
+| Exact template mixture | 2.53 / 5.43 | .819 / .826 | 0 / 0 |
+| Reuse B-mode weights as evidence | 2.50 / 5.43 | .804 / .816 | .158 / .168 |
+| 16 uniform draws | 2.59 / 5.35 | .838 / .843 | .738 / .716 |
+| 16 B-mode draws with correction | 2.96 / 5.59 | .819 / .828 | .431 / .408 |
+
+**Joint model.** Entries give 2% / 15% squared-slowness contrast. Use the same 50 training maps and 30 test maps below. For each training map, blur squared reflectivity with a four-pixel Gaussian, normalize to mean training energy and mix in 20% pooled power. Draw a uniform template and a uniform background speed independently. Multiply the correlated Gaussian field by the square root of the template. Integrate the field analytically in the calibrated linear RF model, retaining the log determinant. Enumerating all 250 combinations is exact under this approximate model. The forward data come from full-wave simulations with known background subtraction, lens and contrast.
+
+**Proposal.** Train a spatial CNN on focused envelopes from the three retained bands. Convert overlaps of predicted power with templates to proposal probabilities using a softmax of 20 times the Bhattacharyya coefficient and 15% uniform exploration. For each draw divide the speed-marginal evidence by the proposal mass and normalize across draws. This estimator is biased at finite sample size. Reuse instead multiplies the evidence by the proposal mass and changes the target. Its slightly lower map error can reflect model mismatch.
+
+**Checks.** Joint total variation compares the template and speed distribution with enumeration. The conditional speed law is exact given the template. Report mean errors over 64 repetitions per map using cached evidence, without claiming a runtime gain. At 16 draws the speed-only total variation changes from .028 / .059 to .035 / .058. The map improvement over pooling comes from the mixture. The matched B-mode proposal helps approximate it. For exact minus pooled map error the paired 95% bootstrap intervals are [−.163, −.043] / [−.146, −.049]. For speed MAE they span [−1.21, 2.49] / [−2.23, 3.18] m/s (10,000 resamples of 30 maps, NumPy seed 60 per comparison). The previous disjoint B-mode experiment uses more frequency bins.
+
+[Per-map errors, proposal and posterior masses](results/continuous/shared_emissions.json). Use the same simulation cache as below.
+
+```bash
+python -m unittest test_shared_emissions
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python shared_emissions.py support_cache
+```
+
 ## Can a B-mode image locate an unfamiliar scatterer region?
 
 **The conditional prior improves signed reflectivity error on 27 of 30 test maps at each contrast. For scalar speed the lowest error comes from keeping all four RF emissions.** These simulations vary the location of the scattering region across cases.
