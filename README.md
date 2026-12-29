@@ -8,6 +8,32 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can RF recover a continuous distribution over speed maps?
+
+**The signal from the speed anomaly itself carries most of the usable information for this estimator.** A continuous model recovers the offset on new simulated maps without a list of candidate lenses. Subtracting the exact field of the unknown anomaly without scatterers leaves little predictive power for this linear estimator.
+
+![First held-out single and double anomalies in the gated experiment, posterior means, correlated draws and mean per-map errors](results/continuous/continuous_speed.png)
+
+| Data supplied | Single RMSE (m/s) | Double RMSE (m/s) | Single coverage | Double coverage |
+|---|---:|---:|---:|---:|
+| Unconditional field | 19.66 | 26.81 | 86.9% | 70.6% |
+| Matched subtraction | 19.41 / 19.40 | 26.70 / 26.67 | 81.0 / 81.0% | 60.5 / 60.6% |
+| Full RF | **3.23 / 7.79** | **5.20 / 9.79** | 81.2 / 79.6% | 59.7 / 65.4% |
+| Gated RF | 3.36 / 9.02 | 5.49 / 11.31 | 80.2 / 79.9% | 57.2 / 66.9% |
+
+**Full-wave design.** Pairs denote 2% / 15% squared-slowness scatterer contrast. Each of 224 maps has a new realization of deeper scatterers. The background is 1540 m/s. Random signed elliptical Gaussian perturbations vary in amplitude (40–120 m/s per component), center, orientation and both widths. Use 128 single anomalies for fitting, 32 for validation, 32 new singles and 32 double anomalies for testing. Estimate the smooth speed offset on a 25 × 65 grid over depths 1–4 mm and lateral positions ±4 mm. Average the spatial RMSE of each posterior mean. There is no added measurement noise.
+
+**Controls.** Use 12 complex frequency bins from 0.3 to 1.4 MHz for four emissions and eight receivers. Full RF subtracts the same homogeneous response from all cases. Matched subtraction removes each medium's scatterer-free signal, including its anomaly response. For the gated control rerun all simulations, taper the perturbation to zero above 1 mm depth (zero through 0.5 mm), and suppress early arrivals until homogeneous travel time plus 2.6 microseconds, with a 0.6 microsecond ramp. This changes two conditions together. Gating cannot guarantee perfect isolation of reflected waves.
+
+**Conditional distribution.** Fit a regularized empirical joint Gaussian of complex RF (real and imaginary channels) and the speed field separately for each input and contrast. The conditional mean is ridge regression. Sample spatially correlated offsets using the covariance factor in training-sample coordinates. Use validation maps for the regularizer and one global width multiplier. The low-rank covariance is shared across observations within an arm. The family of training shapes constrains what the model can represent. Nominal 80% pixelwise intervals undercover on two anomalies. The earlier finite-state lens benchmark addresses a different question.
+
+[Per-map errors, peak and coverage checks](results/continuous/continuous_speed.json). The script uses g++ and caches both full-wave runs locally.
+
+```bash
+python -m unittest test_continuous_speed
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python continuous_speed.py support_cache
+```
+
 ## Can a continuous reflectivity prior identify a localized speed perturbation?
 
 **The continuous model identifies all 10 previously unseen two-cluster cases at both contrasts.** On the full 30-map test, it improves reflectivity relative to pooled power. A difference in local speed error remains uncertain.
