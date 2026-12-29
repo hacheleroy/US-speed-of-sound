@@ -8,6 +8,34 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a noisy B-mode image constrain joint reconstruction?
+
+**B-mode brightness provides a weak spatial constraint. At low contrast, retaining all four RF emissions yields a better speed estimate.** This test removes the exact block averages used below. It provides only a simulated B-mode image and RF observations at inference.
+
+![Speed errors, log score gains and relative reflectivity errors on new acoustic simulations](results/continuous/joint_bmode.png)
+
+| Inference input | Speed MAE, 2% | Speed MAE, 15% | Map error, 2% | Map error, 15% |
+|---|---:|---:|---:|---:|
+| Two RF emissions | 16.85 | 21.79 | 0.964 | 0.977 |
+| Two RF + clean B-mode | 14.88 | 20.15 | 0.922 | 0.949 |
+| Two RF + noisy B-mode treated as clean | 15.24 | 19.94 | 0.938 | 0.960 |
+| Two RF + uncertainty model | 15.10 | 20.56 | 0.941 | 0.964 |
+| Two RF + mismatched B-mode | 15.70 | 20.43 | 0.967 | 0.976 |
+| Four RF emissions | 11.98 | 20.48 | 0.935 | 0.969 |
+
+**Data and split.** Run the full-wave solver on 80 maps at each contrast. Use 60 maps (seeds 5500–5559, including the previous 40) for fitting and 20 new maps (5560–5579) for evaluation. Each speed in the 1500–1580 m/s grid has four test maps. The lens, contrast regime and acquisition geometry are given. Emissions 1 and 3 supply the complex RF likelihood. Backproject the other two coherently across three bands at a fixed 1540 m/s to form a log-envelope image. This is a synthetic B-mode approximation from background-subtracted echoes.
+
+**Joint model.** Fit a Gaussian field smoothing width, training-only gains and residual scales. Eight brightness bins learn local reflectivity second moments. With independent 6 dB Gaussian brightness errors, average the bin variances under their posterior weights. This moment approximation modulates Gaussian innovations before spatial smoothing. Integrate the resulting real field for each candidate speed, then average the conditional signed maps over the speed posterior. The mismatched control uses all 19 wrong auxiliary maps per test case.
+
+**Limits.** Report posterior mean speed MAE in m/s and mean relative L2 error of the signed contrast map. With uncertainty, the log score gain over uniform rises from 0.025 to 0.277 bits at 2% relative to two RF emissions. At 15%, the mismatched control achieves similar speed error and the noisy image treated as clean gives a smaller error. Map errors remain close to the zero-map value of one. No measured B-mode data enter this test.
+
+[Calibration tables and per-map predictions](results/continuous/joint_bmode.json). Requires g++ with C++17.
+
+```bash
+python -m unittest test_joint_bmode
+OPENBLAS_NUM_THREADS=1 python joint_bmode.py
+```
+
 ## How much speed information survives uncertain reflectivity?
 
 **Without spatial observations of the map, the learned prior is less accurate than the white control.** With 98 exact local averages, the correlated prior gives much better speed probabilities than white reflectivity. Those averages are privileged simulation data.
