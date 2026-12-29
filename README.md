@@ -8,6 +8,34 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Do separate transmitter and receiver responses transfer to measured RF?
+
+**Channel randomization improves simulated speed estimates. The frozen model fails to predict missing Stanford RF traces.** With variable responses, mean speed RMSE falls from 16.65 to 14.54 m/s and the field energy score falls from 13.02 to 11.19. Simulated RF prediction error rises slightly. On all three measured phantoms both simulated models exceed the zero-prediction NMSE of one.
+
+![Speed reconstruction, masked simulated RF and transfer to Stanford phantom RF](results/continuous/channel_response.png)
+
+| Missing-trace NMSE ↓ | Common delay | Per-channel model | Fit on other two phantoms |
+|---|---:|---:|---:|
+| Simulated shared delay | .142 | .228 | — |
+| Simulated variable response | .392 | .408 | — |
+| Stanford ATS 549 | 1.280 | 1.418 | .770 |
+| Stanford phantom 4 | 1.229 | 1.451 | .480 |
+| Stanford phantom 5 | 1.276 | 1.447 | .485 |
+
+**Posterior.** Extend the gated full-wave model below. Multiply each channel by separate transmit and receive transfer functions. In each bank draw Gaussian log gains (SD .18), log spectral slopes (.4 per MHz) and timing errors (60 ns before removing the bank mean). The common-only control omits these effects. Train each Gaussian on 768 augmented records at 5–30 dB from 128 maps and two scattering contrasts. Normalize by observed RMS. Fit the joint covariance of observed RF, hidden RF and speed after undoing the simulated common delay. Random effects enter through empirical moments. Marginalize 21 possible common delays over ±500 ns with evidence temperature chosen on validation singles. Use 32 field draws and 64 test maps at two contrasts.
+
+**Transfer.** Hold out eight of 32 complete complex traces in each 4 × 8 aperture. The first synthetic-aperture frame from each Stanford file supplies 24 tiles, six positions at depths 10–25 mm. We exclude reciprocal copies by withholding only receiver indices absent from the transmit set. Use a 4 µs Hann gate around the nominal two-way time and frequencies 1.5–7 MHz, five times the simulated frequencies. The 0.2 mm pitch approximates scaled geometry with a half-pitch transmit offset. Simulated background subtraction, pulse shape and depth distribution differ from the experimental gates. Each score averages per-tile squared complex error divided by target energy.
+
+**Control.** After observing poor transfer, fit a complex ridge predictor per frequency on the other two phantoms. The measured traces contain transferable structure. This control uses experimental training data and predicts RF only. We have no local speed truth on these scans and make no experimental map accuracy claim.
+
+[Per-tile and per-map results](results/continuous/channel_response.json). Data from [Stanford-murine, Ali et al.](https://doi.org/10.25452/figshare.plus.28291988) via [Open-H-RF](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/stanford-murine), CC BY 4.0. Use the existing full-wave and native caches, or prepare only the three required phantom files.
+
+```bash
+python -m unittest test_channel_response
+python -c "from native_data import acquire; [acquire(k) for k in ('SATS','S4','S5')]"
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python channel_response.py support_cache
+```
+
 ## Can broadband measurements separate delay from speed?
 
 **An explicit delay model recovers most of the performance of a known-delay estimator in this simulation.** At ±350 ns and 5 dB, averaging over possible phase ramps reduces mean map RMSE by 3.83 m/s versus a Gaussian fit to the same unaligned training records. A paired 95% bootstrap interval is 3.09–4.60 m/s (10,000 resamples of 64 maps retaining both scattering contrasts, NumPy seed 64).
