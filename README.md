@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does a neural reflectivity prior improve the physical likelihood?
+
+**Learning the spatial scale of reflectivity lowers speed error in this simulator. A simple empirical scale map with the old Gaussian kernel gives the lowest error.** Artificially shifting the learned envelope severely degrades both speed and map recovery.
+
+![Learned spatial amplitude, background speed error and signed reflectivity error across 60 held-out maps](results/continuous/neural_scattering.png)
+
+| Prior | Speed MAE at 2% / 15% (m/s) ↓ | Log gain over uniform (bits) ↑ | Relative map error ↓ |
+|---|---:|---:|---:|
+| Stationary Gaussian | 8.98 / 15.20 | 0.70 / −0.02 | 0.930 / 0.953 |
+| Empirical spatial RMS + Gaussian kernel | **2.51 / 6.67** | **1.91 / 1.36** | **0.884 / 0.902** |
+| Learned kernel only | 15.43 / 22.04 | −8.40 / −8.19 | 1.024 / 1.020 |
+| Learned envelope and kernel | 4.44 / 8.53 | 1.39 / 0.74 | 0.926 / 0.931 |
+| Shifted learned envelope | 22.30 / 27.40 | −54.56 / −33.69 | 1.380 / 1.261 |
+
+**Hybrid model.** Generate a signed field by convolving white Gaussian innovations with a unit-norm kernel and multiplying by a spatial amplitude. Two coordinate networks fit the amplitude and symmetric kernel to pixel RMS and spatial correlations from 60 full-wave training maps. The resulting prior is Gaussian with nonstationary covariance. With L the field generator and G the whitened three-band Born operator, the data covariance is I + (GL)(GL)ᵀ. Integrate the field analytically, retain the determinant in the likelihood, then average the conditional maps over five speeds. All methods use four emissions, eight receivers and identical training-only contrast-specific gain and residual fits.
+
+**Evaluation.** Train on seeds 5500–5559. On the previous 20 test maps (5560–5579), speed MAE falls from 11.98 / 20.48 to 5.31 / 11.15 m/s with the neural prior. The table also includes the previous CNN validation maps (5580–5599) and 20 fresh maps (5600–5619). On the fresh subset alone the corresponding pairs are 7.31 / 12.83 and 3.51 / 6.45 m/s. Empirical RMS gives 2.63 / 6.29 m/s on that subset. Both contrasts reuse the same 60 held-out maps.
+
+**Limits.** The training and test simulations share a fixed scatterer region, known lens, matched background subtraction and a discrete background speed. The shifted control rolls the envelope by 21 rows and 36 columns. Its large negative scores expose overconfidence when spatial support is wrong. Relative reflectivity errors remain near one. Local speed recovery and transfer to experimental RF remain unverified.
+
+[Learned envelope, kernel, training loss and per-map probabilities](results/continuous/neural_scattering.json). Requires PyTorch and g++ with C++17. Reuses or generates 120 simulations in the local RF cache.
+
+```bash
+python -m unittest test_neural_scattering
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python neural_scattering.py
+```
+
 ## What does a joint posterior learn from the full complex spectrum?
 
 **Full RF improves the signed reflectivity estimate over an otherwise identical three-band network. The speed estimate barely improves over a constant 1540 m/s.** The previous four-emission likelihood retains the lowest speed error.
