@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## How much speed information survives uncertain channel timing?
+
+**In the fitted Gaussian RF model the weakest speed direction retains 99.89% of its local information when timing rotates the covariance. Holding covariance fixed reduces this to 86.62%.** This difference makes the assumed covariance a key experimental uncertainty.
+
+![Speed information by direction, change of joint Fisher matrix and held-out Stanford RF score](results/continuous/joint_fisher.png)
+
+| Source model | Mean retained | Minimum retained |
+|---|---:|---:|
+| Common delay | 99.997% | 99.945% |
+| Common and relative delays | 99.976% | 99.886% |
+| Same with timing prior | 99.977% | 99.893% |
+| Fixed covariance, no prior | 96.929% | 86.625% |
+| Fixed covariance, Gaussian integral | 99.219% | 92.505% |
+
+**Local experiment.** Reuse the forward density trained on 128 full-wave maps below. On 24 visible Tx–Rx pairs and 12 frequencies, differentiate the real-packed mean and covariance at mean speed coordinates and zero delay. Use 16 speed modes, one common delay, three zero-sum transmitter contrasts and seven receiver contrasts. Each channel rotates by −2π times frequency times summed delay. The Gaussian Fisher matrix includes half the Gram matrix of whitened covariance derivatives. Remove timing via the Schur complement and report generalized eigenvalues relative to known timing. The optional prior has standard deviations 200 ns common and 60 ns per orthonormal contrast. Residual covariance already contains simulated instrument variation. These are additional timing perturbations of the fitted law.
+
+**Marginalization controls.** Schur elimination is local. For a linearized mean and fixed covariance, direct integration of Gaussian timing offsets reproduces the prior-augmented Schur result. Separately, sum the full likelihood over 21 equiprobable common delays from −0.5 to 0.5 µs. Subtract the expected conditional score variance from complete information using 2,048 simulated observations. Mean loss is .0092 percentage points (Monte Carlo SE .0039). This sum covers only the common delay.
+
+**Adaptation.** Use two Stanford phantoms to fit a 90% target blend, scoring the third in turn. Match means and Cholesky factors with an invertible affine map after applying delays. Ordering observations before hidden entries prevents leakage. Transport the entire family, including covariance tangents. Maximum absolute deviation of joint generalized eigenvalues from one stays below 6e−15 across folds. Free adaptation reaches 9.26 and speed-only protection 9.55. For prediction, retain the previous common-delay mixture and include the hidden Jacobian. Mean NLL in nats per hidden complex value falls from 13.80 to 12.43 with joint transport. Free and speed-only fits reach 11.63 and 11.50. Preserving model information costs predictive accuracy here. Experimental speed remains unverified.
+
+[Per-fold information matrices, spectra and tile likelihoods](results/continuous/joint_fisher.json). Reuse the Stanford and simulation caches below (Ali et al., Open-H-RF, CC BY 4.0).
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_joint_fisher
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python joint_fisher.py support_cache
+```
+
 ## Can RF adaptation preserve speed information?
 
 **At a fixed delay the learned speed statistic can be preserved exactly while adapting RF prediction.** On Stanford phantoms the average missing-channel NMSE drops from 1.810 to 1.018 at full adaptation. Unknown delay changes the result because the relative evidence for different delays can still move.
