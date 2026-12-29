@@ -8,6 +8,31 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## What does a joint posterior learn from the full complex spectrum?
+
+**Full RF improves the signed reflectivity estimate over an otherwise identical three-band network. The speed estimate barely improves over a constant 1540 m/s.** The previous four-emission likelihood retains the lowest speed error.
+
+![Held-out signed contrast and posterior means, speed error, relative map error and active-pixel coverage](results/continuous/rf_posterior.png)
+
+| Model | Speed MAE at 2% / 15% (m/s) ↓ | Relative map error ↓ | 80% coverage where abs(q) > 0.2 |
+|---|---:|---:|---:|
+| Three-band CNN | 24.03 / 24.03 | 0.977 / 0.977 | 25.5% / 25.6% |
+| Full-spectrum CNN | 23.13 / 23.14 | 0.934 / 0.934 | 55.6% / 55.0% |
+| Previous four-emission Gaussian likelihood | 11.98 / 20.48 | 0.935 / 0.969 | — |
+
+**Supervision.** Generate 100 independent signed contrast maps with the 2-D scalar wave solver at two squared-slowness contrasts. Keep both versions together. Train on seeds 5500–5559, choose epochs on 5580–5599 and reuse the previous test maps 5560–5579. The unknown speed is a background scalar on five grid points from 1500 to 1580 m/s, with a known +100 m/s lens. No additive noise or auxiliary B-mode is used. The simulator supplies a matched background trace for subtraction.
+
+**Input and model.** Use all 501 nonnegative complex frequency bins from 1,000 samples on every one of 4 × 8 transmit–receive pairs. A fixed straight-ray focusing layer samples analytic traces at candidate travel times on a 22 × 37 grid. Normalize each case jointly over speeds and channels. This compresses the original matrix before learning. A shared CNN receives all real and imaginary channels plus four local moments. It predicts speed probabilities and a 43 × 73 diagonal Gaussian field for signed contrast q given speed. Train with speed cross-entropy plus mean pixel Gaussian NLL at the true speed. Mix three seeds and marginalize speed for the reported map. The matched control keeps only 0.75, 1 and 1.25 MHz. The older Gaussian likelihood uses separate contrast-specific calibration.
+
+**Limits.** The full-spectrum log score gains 0.102 and 0.077 bits over uniform on the 20 test maps per contrast. A zero map has relative error one. Mean 80% coverage reaches 95.1% and 95.0% overall, masking undercoverage on the strongest scatterers. The test does not establish local sound-speed recovery.
+
+[Training curves, speed probabilities and per-map results](results/continuous/rf_posterior.json). Requires g++ with C++17 and PyTorch. The simulation cache is generated locally.
+
+```bash
+python -m unittest test_rf_posterior
+python rf_posterior.py
+```
+
 ## Can a noisy B-mode image constrain joint reconstruction?
 
 **B-mode brightness provides a weak spatial constraint. At low contrast, retaining all four RF emissions yields a better speed estimate.** This test removes the exact block averages used below. It provides only a simulated B-mode image and RF observations at inference.
