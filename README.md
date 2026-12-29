@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can broadband measurements separate delay from speed?
+
+**An explicit delay model recovers most of the performance of a known-delay estimator in this simulation.** At ±350 ns and 5 dB, averaging over possible phase ramps reduces mean map RMSE by 3.83 m/s versus a Gaussian fit to the same unaligned training records. A paired 95% bootstrap interval is 3.09–4.60 m/s (10,000 resamples of 64 maps retaining both scattering contrasts, NumPy seed 64).
+
+![Speed error, timing error and 80% interval coverage with different measurement budgets](results/continuous/phase_delay.png)
+
+Mean map RMSE (m/s) at 5 dB, shown as single / double anomalies. Random delays are uniform within ±450 ns.
+
+| Measurement and estimator | ±350 ns | Random |
+|---|---:|---:|
+| One bin at 1 MHz, all channels | 19.69 / 26.73 | 19.86 / 27.10 |
+| One broadband emission at −1 mm | 12.55 / 15.97 | 11.82 / 16.91 |
+| Full, pooled Gaussian | 12.49 / 15.40 | 11.06 / 14.35 |
+| Full, marginalize delay | 9.07 / 11.15 | 8.60 / 11.72 |
+| Full, known common delay | 8.84 / 10.47 | 8.04 / 10.99 |
+
+**Model.** Reuse the gated full-wave split, random reflectors, receiver jitter, gains and tilt described below. Generate three noisy realizations per training map and contrast at 5–30 dB. Undo the simulated common phase ramp during fitting and learn the joint Gaussian of aligned RF and speed. At inference, evaluate the RF evidence after multiplying by exp(+2πifτ) at 41 equally weighted candidate delays from −500 to 500 ns. Sample the resulting non-Gaussian mixture of conditional fields. Tune evidence temperature and global spread on validation singles only. The previous mixture scored 14.68 / 18.48 at ±350 ns, outside its narrower training range. The matched pooled comparison above controls for this change in range.
+
+**Limits.** One frequency cannot distinguish delays a period apart. Broadband and aperture comparisons also change the number of measurements. The full view uses four transmitters, eight receivers and twelve frequencies. At ±350 ns, average absolute delay error is 72 ns and nominal 80% pixel intervals cover 68.1% / 53.8%. Recovery relies on the shape prior, known homogeneous reference and restricted response family. Arbitrary transducer phase and scattering remain unresolved.
+
+[Per-map diagnostics, including timing and field energy scores](results/continuous/phase_delay.json). Use the same full-wave cache as below.
+
+```bash
+python -m unittest test_phase_delay
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python phase_delay.py support_cache
+```
+
 ## How much speed information survives unknown instrument response?
 
 **The pooled Gaussian gives the lowest average map error in six of seven simulated conditions.** A non-Gaussian posterior helps when the residual delay reaches 350 ns, outside training. Even there the 80% intervals cover just 46% of pixels on double anomalies. These are recovery experiments under a restricted prior. They cannot establish uniqueness for arbitrary reflectivity or a blind transducer response.
