@@ -8,6 +8,35 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a forward model use the probe geometry?
+
+**On 64 new full-wave media, geometry conditioning reduces speed RMSE relative to pooled training on all four familiar arrays. On an unseen curved array it improves RF prediction but increases speed RMSE from 14.84 to 15.18 m/s.** The effect of geometry depends on the array excluded from training.
+
+![Forward prediction and speed errors on five arrays, four leave-one-array-out comparisons and the Stanford masked RF test](results/continuous/array_forward.png)
+
+| Array | Frozen linear | Pooled | Conditioned | Excluded, pooled | Excluded, conditioned |
+|---|---:|---:|---:|---:|---:|
+| Linear, 1 mm | 14.29 | 14.58 | 14.40 | 17.28 | 17.62 |
+| Narrow, .75 mm | 17.33 | 15.86 | 14.60 | 17.76 | 16.80 |
+| Wide, 1.25 mm | 18.99 | 14.16 | 14.00 | 16.27 | 17.22 |
+| Convex, radius 12 mm | 21.81 | 14.92 | 14.68 | 16.58 | 16.24 |
+| Unseen, radius 16 mm | 15.42 | 14.84 | 15.18 | — | — |
+
+**Design.** Use 64 common training maps (0–63), two contrasts and three random instrument draws on each of four layouts. Recompute wave fields and arrival gates at the actual mesh locations. Test on maps 160–223, both contrasts, with matched instrument perturbations. The two curved probes have projected pitches 1.25 and 1 mm respectively. The 16 mm radius array supplies no training data.
+
+**Learning.** Regress aligned complex RF on 16 speed modes for each training layout. Interpolate the intercept and sensitivity matrix by Gaussian kernel ridge regression with penalty .10 on deviations from the layout average. The kernel uses receive pitch and transmit and receive sag in units of .25, .5 and .5 mm. All controls share pooled residual covariance with 60% isotropic shrinkage and integrate the same delay grid. Frozen fixes only the mean operator at the linear layout. Distant supplies the farthest training geometry. Absolute scores differ from the 128-map experiment below.
+
+**Transfer.** Entries are mean per-map RMSE in m/s. The last two columns refit the operator and covariance after removing each array. Conditioning helps the narrow and convex arrays and hurts the linear and wide ones. On the separate unseen array, normalized RF squared error with known speed and timing falls from .908 to .888. The paired change in reconstructed speed error is +.35 m/s (95% bootstrap −.11 to +.81). Average contrasts first and resample 64 maps 10,000 times with NumPy seed 73. On the familiar narrow array the change is −1.26 m/s (−1.90 to −.64).
+
+**Stanford check.** Reuse the three phantoms below. Approximate relative pitch by scaling with the fivefold frequency ratio. At .2 mm the conditioned masked score is 2.544 versus 2.532 nats per hidden complex value for pooling. At .4 and .6 mm the kernel extrapolates toward pooling, giving nearly identical predictions. These virtual apertures come from one probe. The pitch approximation omits element directivity and relative array offsets. No experimental speed labels enter this comparison.
+
+[Geometry weights, individual errors and masked scores](results/continuous/array_forward.json). Use g++, the previous full-wave cache and Stanford files (Ali et al., Open-H-RF, CC BY 4.0).
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_array_forward
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python array_forward.py support_cache
+```
+
 ## Can RF observations select a covariance that transfers across probes?
 
 **A fixed mixture beats the RF-conditioned mixture for speed reconstruction on all three simulated arrays. On Stanford phantom RF, shuffling the adaptive weights across tiles preserves the apparent improvement.** The most reliable gain comes from covariance regularization.
