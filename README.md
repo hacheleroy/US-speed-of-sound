@@ -8,6 +8,37 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## How much speed information survives unknown instrument response?
+
+**The pooled Gaussian gives the lowest average map error in six of seven simulated conditions.** A non-Gaussian posterior helps when the residual delay reaches 350 ns, outside training. Even there the 80% intervals cover just 46% of pixels on double anomalies. These are recovery experiments under a restricted prior. They cannot establish uniqueness for arbitrary reflectivity or a blind transducer response.
+
+![Errors, energy scores and pixel coverage across noise and response conditions](results/continuous/unknown_response.png)
+
+Mean spatial RMSE of the posterior mean in m/s, averaged over both hidden scattering contrasts. Each pair reports single / double anomalies. The unconditional mean scores 19.66 / 26.81.
+
+| Residual response | SNR | Pooled Gaussian | Six-component mixture |
+|---|---:|---:|---:|
+| None | Clean | 4.76 / 6.85 | 6.62 / 9.07 |
+| None | 20 dB | 4.90 / 6.97 | 6.69 / 9.31 |
+| None | 5 dB | 7.94 / 9.71 | 8.48 / 11.24 |
+| ±100 ns | Clean | 6.37 / 8.30 | 7.86 / 10.10 |
+| ±100 ns | 20 dB | 6.50 / 8.45 | 7.86 / 10.32 |
+| ±100 ns | 5 dB | 9.14 / 11.07 | 9.32 / 12.00 |
+| ±350 ns | 5 dB | 15.43 / 19.81 | 14.68 / 18.48 |
+
+**Measurement assumptions.** Reuse the gated full-wave split below (128 training, 32 validation, 32 single and 32 double test maps). Each map has unknown deep scatterers at 2% and 15% squared-slowness contrast. Apply perturbations after homogeneous subtraction to 12 complex bins from 0.3 to 1.4 MHz, four transmitters and eight receivers. Draw the common delay uniformly by strata within ±150 ns during training. Receiver log gain, receiver jitter and common spectral slope have Gaussian standard deviations 0.12, 25 ns and 0.35 per MHz, scaled by the absolute delay divided by 100 ns and capped at full strength. Add complex white noise relative to record RMS at 5–30 dB. The estimator never receives contrast, response or noise labels at test time.
+
+**Conditional sampling.** Fit a joint Gaussian over RF and smooth speed offset in each contrast × delay stratum, then weight the six conditional field distributions by tempered RF evidence. Compare with one joint Gaussian on the same 768 records. Tune temperature and a global spread multiplier on validation singles. Use 64 spatially correlated draws per record for pixel intervals and the field energy score (lower is better).
+
+**Where the gain comes from.** At 350 ns, increasing contrast from 2% to 15% changes the single-anomaly mixture advantage from −0.20 to +1.71 m/s. Over both families the paired RMSE reduction is 1.05 m/s (95% percentile interval 0.40–1.70, 10,000 bootstrap resamples of 64 maps with both contrasts kept together, NumPy seed 63). Energy scores fall from 12.24 / 16.24 to 11.21 / 14.65. At 100 ns and 5 dB the mixture increases energy scores from 6.89 / 8.27 to 7.34 / 9.51. The small test set and known background limit extrapolation.
+
+[Per-map diagnostics](results/continuous/unknown_response.json). Use the same g++ build and cache as the continuous benchmark below.
+
+```bash
+python -m unittest test_unknown_response
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python unknown_response.py support_cache
+```
+
 ## Can RF recover a continuous distribution over speed maps?
 
 **The signal from the speed anomaly itself carries most of the usable information for this estimator.** A continuous model recovers the offset on new simulated maps without a list of candidate lenses. Subtracting the exact field of the unknown anomaly without scatterers leaves little predictive power for this linear estimator.
