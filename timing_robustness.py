@@ -6,7 +6,6 @@ import numpy as np
 from scipy.linalg import eigvalsh
 import matplotlib.pyplot as plt
 from joint_fisher import tangent, information, eliminate, simulate, PHANTOMS, OUT
-from native_data import h5py, Cache
 from channel_response import BANDS
 
 # Stanford RF uses five times the simulator's frequencies. Delays below in ns.
@@ -45,6 +44,8 @@ def stress(c, j, d, alpha):
 
 
 def reciprocal(key):
+    from native_data import h5py, Cache
+
     with h5py.File(Cache(key)) as f:
         t = f["tracks/track_2"]
         s = t["scan"]
