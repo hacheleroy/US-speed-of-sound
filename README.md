@@ -8,6 +8,32 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can a direct posterior stay calibrated across instrument changes?
+
+**With shared electronics, RF inversion gives the lowest local RMSE and the calibrated direct model gives the lowest CRPS. When channel responses and noise change between acquisitions, direct prediction is more robust.** The calibration penalty gives only a small benefit on matched pairs. Raw coverage stays below 90%.
+
+![Local change RMSE, CRPS and coverage on earlier media, fresh pairs and a paired instrument shift](results/continuous/direct_change.png)
+
+| Model | Fresh RMSE | Fresh CRPS | Raw 90% coverage | Width | Shift RMSE | Shift CRPS | Shift coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RF Geometry | 24.90 | 13.64 | 32/48 | 46.96 | 40.80 | 26.19 | 33/48 |
+| RF Full | 26.60 | 14.71 | 30/48 | 46.91 | 43.90 | 29.75 | 26/48 |
+| Direct | 26.88 | 13.32 | 36/48 | 84.31 | 31.50 | 17.61 | 39/48 |
+| Direct + calibration | 26.68 | 13.13 | 37/48 | 86.22 | 31.83 | 17.76 | 40/48 |
+
+**Data.** Add 48 full-wave simulations for 24 fresh media (IDs 312–335), each with two reflectivity contrasts. Hold out the 16 mm radius probe and use six off-grid change positions. Fresh shares channel gains, delays and standardized noise within each pair. Shift reuses the same media and redraws channel response and noise for the second acquisition. The global delay and nominal SNR stay fixed. All speed labels are simulated.
+
+**Direct distribution.** Condition on the delay-averaged whitened RF difference, orthogonal energy and alignment with each spatial response. A shared network scores a joint grid of 21 positions and 41 signed peak changes with the same fixed shape as the RF inversions. Reversing the pair reverses the amplitude axis. Training on 112 media minimizes cross-entropy against smoothed location and amplitude labels. The calibrated variant adds ten times the mean squared deviation from uniformity at nine probability levels of a smoothed probability integral transform, using both signs of the local projection. This is a marginal calibration objective. It cannot guarantee conditional coverage. Both direct variants use physics-derived features.
+
+**Scores.** RMSE, CRPS and interval width are in m/s for the projection on the true local template, used for training and evaluation only. Direct calibration raises fresh coverage by one contrast and increases width by 1.91 m/s. Under shift the plain direct variant is slightly better on both error scores. Separate expansion on 16 linear-array calibration backgrounds adds 4.01 m/s per side for the calibrated direct model, covering both contrasts in 20/24 fresh media versus 17/24 before expansion. The shifted mean width before expansion reaches 125.05 m/s.
+
+[Weights, training diagnostics, intervals, peak and local errors](results/continuous/direct_change.json). Reuse the earlier full-wave caches.
+
+```bash
+python -m unittest test_direct_change
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python direct_change.py support_cache
+```
+
 ## Does local covariance improve paired speed estimates on new media?
 
 **On 24 new simulated media, geometry alone gives 29.50 m/s RMSE, close to the pooled covariance at 29.59 m/s. Adding depth and amplitude raises RMSE to 30.72 m/s despite slightly better conditional RF likelihood.** All three new laws cover only 29 of 48 contrasts with nominal 90% intervals.
