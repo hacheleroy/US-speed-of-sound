@@ -8,6 +8,33 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## What should two acquisitions share?
+
+**On a curved probe excluded from training, the joint model with a shared background and delay lowers local RMSE from 40.53 to 37.26 m/s. Its intervals cover only 4 of 12 contrasts. Adding the fitted residual correlation reduces coverage to 2 of 12 and raises RMSE to 49.82 m/s.**
+
+![Local scores on the excluded array for matched noise, a fresh noise realization and smaller perturbations with fresh noise. The dashed line marks 90% of 12.](results/continuous/paired_posterior.png)
+
+| Matched test, +60 m/s | RMSE | CRPS | 90% width | Contrasts covered | Both on same background |
+|---|---:|---:|---:|---:|---:|
+| Product of mixture posteriors | 40.53 | 23.63 | 75.87 | 9/12 | 3/6 |
+| Independent Gaussian maps | 48.15 | 29.22 | 80.92 | 7/12 | 1/6 |
+| Gaussian maps, one delay | 49.71 | 29.64 | 76.28 | 8/12 | 2/6 |
+| Common background and delay | 37.26 | 25.24 | 58.85 | 4/12 | 1/6 |
+| Shared residuals as well | 49.82 | 33.99 | 32.44 | 2/12 | 0/6 |
+
+**Joint likelihood.** Represent the two standardized maps by a midpoint and a change. With the geometry-conditioned RF operator B below, the average RF measures the midpoint and the difference measures the change. Given one delay, these two Gaussian likelihoods have respective noise covariances (1+ρ) C / 2 and 2(1−ρ) C. Multiply their evidences before sampling one of 21 delays. Draw midpoint and change at that same delay and reconstruct both maps. The independent Gaussian control with tied delay uses midpoint covariance I/2 and change covariance 2I. Common and Shared use I for the midpoint and the second moment of eight training change templates with 20% isotropic shrinkage for the change. Shared estimates ρ = .812 from whitened residuals on four training arrays. This scalar approximates common clutter and instrument effects. It can overstate how precisely the difference is modelled.
+
+**Checks.** All scores except counts are in m/s. Project 4,096 sampled map differences onto the test template only for evaluation. Product repeats the previous h=.5 inference with the same RF inputs. The script checks its interval bounds and CRPS against the previous implementation. Here RMSE uses Monte Carlo means. On 32 separate linear-array calibration backgrounds, the per-side expansions for Product, Common and Shared are 68.16, 45.94 and 80.13 m/s. On the excluded array the expanded intervals cover both contrasts on 6, 6 and 5 of 6 backgrounds respectively.
+
+**Stress tests.** Preserve channel responses and timing while replacing the second noise realization. The Shared CRPS rises to 35.38 versus 23.55 for Product. Twelve extra full-wave simulations on six other backgrounds at +30 m/s and fresh noise give 20.84 versus 11.30. This changes amplitude and background together. All speed labels in this experiment are simulated. The small number of independent backgrounds limits calibration claims.
+
+[All arrays, draws summarized by interval, training covariance and calibration](results/continuous/paired_posterior.json). Reuse the full-wave caches below.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_paired_posterior
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python paired_posterior.py support_cache
+```
+
 ## Can RF-conditioned speed maps resolve a local perturbation?
 
 **Global error improves slightly on the held-out curved array, but local intervals remain too narrow.** At bandwidth .5 the nominal 90% interval contains the true +60 m/s change in 9 of 12 contrasts and in both contrasts on 3 of 6 backgrounds. Calibration on a linear array covers all six backgrounds at the cost of nearly tripling mean interval width.
