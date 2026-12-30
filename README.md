@@ -8,6 +8,34 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Does local covariance improve paired speed estimates on new media?
+
+**On 24 new simulated media, geometry alone gives 29.50 m/s RMSE, close to the pooled covariance at 29.59 m/s. Adding depth and amplitude raises RMSE to 30.72 m/s despite slightly better conditional RF likelihood.** All three new laws cover only 29 of 48 contrasts with nominal 90% intervals.
+
+![Local speed errors, distribution scores and raw interval coverage on two held-out sets](results/continuous/multivariate_rf.png)
+
+| Model | Earlier RMSE | New RMSE | New CRPS | New mean width | Both contrasts covered | RF loss |
+|---|---:|---:|---:|---:|---:|---:|
+| Previous | 31.84 | 33.68 | 19.06 | 55.91 | 15/24 | — |
+| Pooled | 25.39 | 29.59 | 16.26 | 50.39 | 12/24 | 1.19224 |
+| Geometry | 25.31 | 29.50 | 16.20 | 50.30 | 12/24 | 1.18903 |
+| Full | 26.23 | 30.72 | 17.24 | 48.60 | 11/24 | 1.18875 |
+
+**Split.** Add 176 full-wave solves in 88 pairs, including 64 new training and 24 held-out two-inclusion backgrounds. Fit on 112 media across four familiar arrays. Reserve 16 linear-array media for calibration. Retain the 12 earlier test backgrounds. Both test sets use the held-out 16 mm radius array, six off-grid change locations and two reflectivity contrasts per medium. The electronics and standardized noise are matched within each pair. The new media are independent realizations in the same simulator family.
+
+**Error law.** Fit a shared gain and predict scale from residual energy orthogonal to the 16 whitened response modes. Model the remaining multivariate Gaussian discrepancy by kernel-weighted residual outer products with 50% shrinkage toward an isotropic matrix of equal trace. Pooled uses equal weights. Geometry uses pitch and curvature. Full also uses candidate depth and absolute amplitude. This residual includes measurement and basis errors. The last column is a separate diagnostic in nats per real mode evaluated at known physical parameters.
+
+**Inversion.** Marginalize 21 shared delays and infer a fixed-shape change over 7 lateral positions, 3 depths and 41 signed amplitudes from −100 to 100 m/s. Condition on orthogonal energy as in the previous approximation. Use true local templates only for scoring. RMSE, CRPS and width are in m/s. Previous uses a continuous prior and fewer training media, so isolate covariance effects by comparing the other three rows.
+
+**Calibration.** Use the largest worst-contrast miss across 16 calibration media. This adds 38.74 m/s on each side for Full, covering both contrasts in 22/24 media at mean width 126.07 m/s. Geometry reaches 23/24 at width 137.42 m/s. The geometry shift limits any coverage guarantee.
+
+[Per-contrast intervals, calibration, conditional scores and ground truth](results/continuous/multivariate_rf.json). Reuse the full-wave caches below.
+
+```bash
+python -m unittest test_multivariate_rf
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python multivariate_rf.py support_cache
+```
+
 ## Can observed RF residuals predict local speed uncertainty?
 
 **Conditional error modelling improves local RMSE for the matched 60 m/s perturbation from 40.53 to 27.88 m/s. On 12 new backgrounds with variable amplitudes, RMSE rises from 29.49 to 31.84 m/s.** Raw intervals still under-cover. A separate calibration step achieves coverage on this sample by substantially increasing width.
