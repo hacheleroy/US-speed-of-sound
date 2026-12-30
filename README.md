@@ -8,6 +8,32 @@ An ultrasound pulse travels faster through some materials than others. By measur
 
 [Sampling benchmark](#how-does-sampling-scale-to-16-hidden-contrasts) · [Run the short demo](demo.ipynb)
 
+## Can observed RF residuals predict local speed uncertainty?
+
+**Conditional error modelling improves local RMSE for the matched 60 m/s perturbation from 40.53 to 27.88 m/s. On 12 new backgrounds with variable amplitudes, RMSE rises from 29.49 to 31.84 m/s.** Raw intervals still under-cover. A separate calibration step achieves coverage on this sample by substantially increasing width.
+
+![Excluded curved array. CRPS and widths use m/s. The dashed line marks 90% marginal coverage before expansion.](results/continuous/conditional_error.png)
+
+| Excluded array | Product RMSE | Constant RMSE | Conditional RMSE | Conditional 90% coverage | Width before → after |
+|---|---:|---:|---:|---:|---:|
+| Variable amplitude | 29.49 | 30.62 | 31.84 | 16/24 | 63.1 → 142.0 |
+| Matched, 60 m/s | 40.53 | 33.29 | 27.88 | 6/12 | 69.2 → 148.1 |
+| Fresh noise, 60 m/s | 39.50 | 33.91 | 33.42 | 6/12 | 77.5 → 156.4 |
+| Fresh noise, 30 m/s | 20.21 | 20.04 | 15.84 | 11/12 | 69.7 → 148.7 |
+
+**Data.** Add 152 full-wave simulations in 76 pairs. Draw peak changes uniformly from 8 to 95 m/s. Use 48 distinct training backgrounds across the four familiar arrays, 16 linear-array calibration backgrounds and 12 held-out curved-array backgrounds at six unseen locations. Each supplies two reflectivity contrasts. The matched, fresh and half-amplitude checks reuse the benchmark below. All speed labels are simulated.
+
+**Conditional likelihood.** At each candidate delay, whiten the paired RF difference and decompose it along and orthogonal to the 16-mode response. In the response subspace, fit a gain (.884) and a Gaussian discrepancy with a shrunk covariance. Learn its log variance from log mean squared orthogonal energy (slope .876). Constant uses a fixed variance. Both share the same background model and change prior. Multiply the conditional likelihood by midpoint evidence to weight 21 delays. Treating orthogonal energy as given drops its density in the delay weights, an approximation. The fit absorbs propagation, measurement and basis errors. No perturbation template enters test inference.
+
+**Uncertainty.** Score 4,096 change draws per pair against the true local template. On variable amplitudes the conditional CRPS is 18.86 versus 17.25 for the mixture product. On matched pairs it improves from 23.63 to 17.77. Calibrate on the worse interval miss across contrasts of each of 16 separate linear-array backgrounds. The 90% finite-sample quantile here is the maximum. Conditional expands each side by 39.46 m/s. Joint coverage on variable amplitudes rises from 7/12 to 12/12 backgrounds. Expanded intervals also cover all six matched backgrounds, but their average width exceeds twice the change. Transfer and sharp calibration remain open.
+
+[Fit, calibration, per-contrast truth, scores and intervals](results/continuous/conditional_error.json). Reuse the full-wave caches below.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python -m unittest test_conditional_error
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python conditional_error.py support_cache
+```
+
 ## What should two acquisitions share?
 
 **On a curved probe excluded from training, the joint model with a shared background and delay lowers local RMSE from 40.53 to 37.26 m/s. Its intervals cover only 4 of 12 contrasts. Adding the fitted residual correlation reduces coverage to 2 of 12 and raises RMSE to 49.82 m/s.**
